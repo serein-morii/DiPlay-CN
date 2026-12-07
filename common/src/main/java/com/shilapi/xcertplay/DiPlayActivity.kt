@@ -2458,7 +2458,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             // A cluster whose stream is the whole panel: the safe area describes what the cluster
             // keeps visible, so the scale presets and the BYD small/full-navi stream pause do not apply.
             val fullPanelCluster = diLink4 || (clusterDisplay != null && clusterSize != null &&
-                GeelyClusterDisplay.supported() && GeelyClusterDisplay.matches(clusterDisplay, clusterSize.x, clusterSize.y))
+                ((GeelyClusterDisplay.supported() && GeelyClusterDisplay.matches(clusterDisplay, clusterSize.x, clusterSize.y)) ||
+                 (NetaClusterDisplay.supported() && NetaClusterDisplay.matches(clusterDisplay, clusterSize.x, clusterSize.y))))
             val clusterMapEnabled = AirPlayPersistence.loadClusterMapEnabled(this)
             reconnectingToggle(card, getString(R.string.carplay_map_on_instrument_cluster_experimental),
                 if (clusterDisplay != null || adbCluster) getString(R.string.shows_the_iphone_s_cluster_map_on_the_instrument_cluster_c)
@@ -4599,7 +4600,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         val adbCluster = AdbClusterRouter.enabled(this)
         if (DiLink51ClusterLayout.supported() && !adbCluster) return false
         // The wheel map zoom is driven by BYD media/custom keys; the Geely cluster has no such source yet.
-        if (GeelyClusterDisplay.supported()) return false
+        if (GeelyClusterDisplay.supported() || NetaClusterDisplay.supported()) return false
         return adbCluster || ClusterMapPresentation.findDisplay(this) != null
     }
 

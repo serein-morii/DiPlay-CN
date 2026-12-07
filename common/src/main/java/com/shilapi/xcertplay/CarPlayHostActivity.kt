@@ -1621,6 +1621,17 @@ open class CarPlayHostActivity : ComponentActivity() {
             val size = ClusterMapPresentation.sizeOf(display)
             if (size.x > 0 && size.y > 0) {
                 clusterStreamOnDisplay = true
+                if (NetaClusterDisplay.supported() && NetaClusterDisplay.matches(display, size.x, size.y)) {
+                    return NetaClusterDisplay.streamConfig(
+                        AirPlayPersistence.loadClusterContent(this),
+                        safeAreaRect = AirPlayPersistence.loadClusterSafeAreaRect(this),
+                        markerXPercent = AirPlayPersistence.loadClusterMarkerXPercent(this),
+                        markerYPercent = AirPlayPersistence.loadClusterMarkerYPercent(this),
+                    ).also {
+                        MapMirrors.streamAspect = it.widthPixels.toDouble() / it.heightPixels
+                        appendLog("Cluster map: Neta instrument ${size.x}x${size.y}; stream ${it.widthPixels}x${it.heightPixels}; card=${NetaClusterDisplay.CARD_LEFT},${NetaClusterDisplay.CARD_TOP} ${NetaClusterDisplay.CARD_WIDTH}x${NetaClusterDisplay.CARD_HEIGHT}")
+                    }
+                }
                 if (GeelyClusterDisplay.supported() && GeelyClusterDisplay.matches(display, size.x, size.y)) {
                     // Geely's cluster panel is the stream: no scale presets, the safe area carries the readouts.
                     return GeelyClusterDisplay.streamConfig(
