@@ -75,18 +75,28 @@ internal class ClusterMapPresentation(
         val size = sizeOf(display)
         val adaptive = DiLink51ClusterLayout.supported()
         val plan = if (adaptive) DiLink51ClusterLayout.plan(size.x, size.y, theme) else null
+        val neta = NetaClusterDisplay.supported() && NetaClusterDisplay.matches(display, size.x, size.y)
         // The adaptive DiLink 5.1 layout follows the cluster's own contrast; elsewhere the cluster follows DiPlay's theme.
         val dark = if (plan != null) DiLink51ClusterLayout.dark(context, theme) else context.resolveAppNightNow()
         val backdrop = if (dark) Color.rgb(15, 22, 30) else Color.rgb(207, 218, 229)
         val placeholder = if (dark) Color.BLACK else Color.rgb(233, 238, 246)
         val root = FrameLayout(context).apply {
-            setBackgroundColor(if (plan == null) placeholder else if (plan.fullMap) backdrop else Color.TRANSPARENT)
+            setBackgroundColor(if (neta) Color.TRANSPARENT else if (plan == null) placeholder else if (plan.fullMap) backdrop else Color.TRANSPARENT)
         }
-        if (plan != null) {
+        if (plan != null || neta) {
             window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         }
-        val videoParams = if (plan == null) FrameLayout.LayoutParams(-1, -1) else
+        val videoParams = if (neta) {
+            FrameLayout.LayoutParams(
+                NetaClusterDisplay.CARD_WIDTH,
+                NetaClusterDisplay.CARD_HEIGHT,
+                Gravity.TOP or Gravity.LEFT,
+            ).apply {
+                leftMargin = NetaClusterDisplay.CARD_LEFT
+                topMargin = NetaClusterDisplay.CARD_TOP
+            }
+        } else if (plan == null) FrameLayout.LayoutParams(-1, -1) else
             FrameLayout.LayoutParams(plan.width, plan.height, Gravity.TOP or Gravity.LEFT).apply {
                 leftMargin = plan.left; topMargin = plan.top
             }
@@ -290,6 +300,12 @@ internal class ClusterMapPresentation(
             if (name == null) {
                 // Never replace a missing 5.1 side layer with a full-screen display.
                 if (DiLink51ClusterLayout.supported()) return null
+                if (NetaClusterDisplay.supported()) {
+                    return displays.firstOrNull { display ->
+                        val size = sizeOf(display)
+                        NetaClusterDisplay.matches(display, size.x, size.y)
+                    }
+                }
                 if (GeelyClusterDisplay.supported()) {
                     return displays.firstOrNull { display ->
                         val size = sizeOf(display)

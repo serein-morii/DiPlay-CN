@@ -4599,7 +4599,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         val adbCluster = AdbClusterRouter.enabled(this)
         if (DiLink51ClusterLayout.supported() && !adbCluster) return false
         // The wheel map zoom is driven by BYD media/custom keys; the Geely cluster has no such source yet.
-        if (GeelyClusterDisplay.supported()) return false
+        if (GeelyClusterDisplay.supported() || NetaClusterDisplay.supported()) return false
         return adbCluster || ClusterMapPresentation.findDisplay(this) != null
     }
 
