@@ -5,6 +5,7 @@ name: Release cleanup
 on:
   push:
     branches: [main]
+    paths: [scripts/release_cleanup.txt]
   workflow_dispatch:
 
 permissions:

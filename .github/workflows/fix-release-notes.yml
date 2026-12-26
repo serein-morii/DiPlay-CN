@@ -1,7 +1,7 @@
 name: Fix stale version numbers in published releases
 on:
-  push:
-    branches: [main]
+  # One-off maintenance must not overwrite historical notes on a new CN release.
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
