@@ -4,6 +4,15 @@ on:
   push:
     tags:
       - 'v*-cn.*'
+    # A commit changing this file on main requests an existing, unpublished tag.
+    branches: [main]
+    paths: [scripts/release_retry_tag.txt]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing unpublished DiPlay CN tag to retry from main
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,7 +22,10 @@ jobs:
     # ubuntu-latest moved to Ubuntu 26 on 2026-10-19; pin the image the green
     # history was built on until the toolchain is validated on 26.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      commit: ${{ steps.source.outputs.commit }}
     permissions:
       contents: write
     env:
@@ -23,8 +35,44 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Verify the existing tag and use its exact source
+        id: source
+        shell: bash
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_TYPE" == "tag" ]]; then
+            tag="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            tag="$REQUESTED_TAG"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            tag="$(cat scripts/release_retry_tag.txt)"
+          else
+            echo "::error::Retry only from main"
+            exit 1
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-cn\.[0-9]+$ ]]; then
+            echo "::error::Invalid DiPlay CN tag"
+            exit 1
+          fi
+          commit="$(git rev-parse --verify "refs/tags/$tag^{commit}")"
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          git checkout --detach "$commit"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - name: Reject credential files in public source
         run: python3 scripts/check_public_tree.py
+      - name: Restore Robolectric Android jars
+        id: robolectric-sdks
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-sdks-${{ hashFiles('gradle/robolectric-sdks.sha512') }}
+      - name: Check Robolectric Android jars and download missing ones
+        timeout-minutes: 10
+        run: python3 scripts/fetch_robolectric_sdks.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -47,7 +95,7 @@ jobs:
       - name: The tag and versionCode must be upgradeable
         run: |
           python3 -m unittest discover -s scripts -p 'test_check_release_version.py'
-          python3 scripts/check_release_version.py "$GITHUB_REF_NAME"
+          python3 scripts/check_release_version.py "$RELEASE_TAG"
       - name: Test and build standalone release APK
         run: |
           if ! ./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease :mobile:assembleStandaloneRelease --stacktrace > gradle.log 2>&1; then
@@ -72,22 +120,33 @@ jobs:
           set -euo pipefail
           python3 scripts/check_public_tree.py
           python3 scripts/verify_apk_identity.py mobile/build/outputs/apk/release/mobile-release.apk
+      - name: Verify the Android release signature and CN package
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          apk="mobile/build/outputs/apk/release/mobile-release.apk"
+          "$sdk/apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/cn-signing.txt"
+          # Preserve in-place upgrades from 122. This public certificate alone does not authenticate the publisher.
+          grep -Fqx 'Signer #1 certificate SHA-256 digest: 565b69c780cef42eda42c6582cd14b10b28ed3fd4327be6b20f8a9972d71cb66' "$RUNNER_TEMP/cn-signing.txt"
+          "$sdk/aapt" dump badging "$apk" > "$RUNNER_TEMP/cn-badging.txt"
+          grep -F "package: name='com.shihab.diplay.cn'" "$RUNNER_TEMP/cn-badging.txt" | grep -F "versionName='${RELEASE_TAG#v}'"
       - name: Prepare release files
         shell: bash
         run: |
           set -euo pipefail
-          apk="DiPlay-cn-${GITHUB_REF_NAME}.apk"
+          apk="DiPlay-cn-${RELEASE_TAG}.apk"
           cp mobile/build/outputs/apk/release/mobile-release.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
           cp docs/GITHUB_RELEASE.md release-notes.md
-          sed -i "s/{{VERSION}}/${GITHUB_REF_NAME#v}/g" release-notes.md
+          sed -i "s/{{VERSION}}/${RELEASE_TAG#v}/g" release-notes.md
       - name: Save files for the Gitee mirror job
         uses: actions/upload-artifact@v4
         with:
           name: gitee-release-files
           path: |
-            DiPlay-cn-${{ github.ref_name }}.apk
-            DiPlay-cn-${{ github.ref_name }}.apk.sha256
+            DiPlay-cn-${{ steps.source.outputs.tag }}.apk
+            DiPlay-cn-${{ steps.source.outputs.tag }}.apk.sha256
             release-notes.md
           if-no-files-found: error
           retention-days: 7
@@ -97,14 +156,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apk="DiPlay-cn-${GITHUB_REF_NAME}.apk"
-          gh release delete "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --yes || true
-          gh release create "$GITHUB_REF_NAME" \
+          apk="DiPlay-cn-${RELEASE_TAG}.apk"
+          # Never delete or overwrite a published release during a retry.
+          gh release create "$RELEASE_TAG" \
             "$apk#DiPlay CN" \
             "$apk.sha256#SHA-256" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
-            --title "DiPlay CN ${GITHUB_REF_NAME#v}" \
+            --title "DiPlay CN ${RELEASE_TAG#v}" \
             --notes-file release-notes.md
   sync_gitee:
     name: Mirror verified APK to Gitee
@@ -113,12 +172,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.commit }}
       - uses: actions/download-artifact@v4
         with:
           name: gitee-release-files
       - name: Sync APK to Gitee
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
         shell: bash
         run: bash scripts/sync_gitee_release.sh
