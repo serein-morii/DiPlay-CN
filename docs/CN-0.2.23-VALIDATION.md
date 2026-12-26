@@ -95,3 +95,19 @@ CN e14e5732 为第一父链起点。CN 导入点 28d6002b 与上游 27c342ab 仅
 - shared/src/main/java/com/shilapi/xcertplay/media/LostMusicFill.kt
 - shared/src/test/java/com/shilapi/xcertplay/airplay/AirPlayInfoPlistTest.kt
 - shared/src/test/java/com/shilapi/xcertplay/media/LostMusicFillTest.kt
+
+## Mac 本地软件验收结果
+
+代码提交 83f4862e8654d3d71843772eea2028d75e8bcdfa。基线取自 e14e5732 的 git archive。首次基线并发执行耗尽磁盘，旧测试索引损坏，后续在隔离目录降至单 worker 重跑。以下只计完整重跑的 XML 结果。
+
+| 版本 | shared | common | home | 通过 | 跳过 | 失败 |
+|---|---:|---:|---:|---:|---:|---:|
+| 122 | 1817 | 1940 | 11 | 3759 | 9 | 0 |
+| 123 | 2775 | 2916 | 12 | 5696 | 7 | 0 |
+
+- 两版都通过 AGENTS.md 中的九项 Gradle 检查。候选版三个 Debug APK 均通过 ZIP 完整性测试与 apksigner 校验。主包清单为 com.shihab.diplay.cn，minSdk 25，targetSdk 37，保留桌面别名、更新 FileProvider 及 AVM、AVC 和 Android 蓝牙查询。
+- 版本 123 的 7 项跳过均在基线中出现，涉及端口占用 1 项、等待页 2 项、无线蓝牙 2 项、方向盘 Siri 2 项。基线中忽略的两项 DiLink 3/4 测试已恢复并通过。
+- Debug Lint 三模块均为零错误。mobile 18、home 11、maphost 2 条警告。相比基线，home 增加一条法语 TypographyDashes。主包依赖的两条 TrustAllX509TrustManager 仍需审查。
+- 通过 5 项版本脚本测试、候选版本检查、20 项备份页面模拟流程、公开树检查、12 种语言的站点生成及 CN 链接复核。Robolectric 覆盖设置、连接、更新、侧影像与仪表入口。未安装到车机，未采集设备设置、原车表现或覆盖安装证据。
+- 独立构建预检 verifyStandaloneAuthentication 因未配置 DIPLAY_AUTH_ASSETS_DIR 失败。Debug 包不含 offline-mfi 运行身份材料，不能当作正式独立车测版。因磁盘压力暂停新增大型任务，lintRelease 和 assembleStandaloneRelease 未执行。未核实正式安装证书连续性。仅使用有权使用的本地身份素材，不上传凭据。
+- 完整 APK 摘要、签名、分项测试结果与跳过列表保存在工作树相邻验证目录的 SHA256SUMS.txt、baseline-verified.txt 和 audit/verified.txt。主包 Debug SHA-256 为 8c112b461eff47a2eccba3b5262382b4830386c59cdfbc12021ab38ff844c2ab。Debug 证书摘要 bb3b1f1fdaf5db8e4a1465c8ece3b4f4b476912720d100ccbd8c819c2e294037 与本机基线 Debug 相同。
