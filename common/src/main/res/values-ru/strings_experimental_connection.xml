@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">Подключение (экспериментально)</string>
+    <string name="settings_wireless_offer_all_addresses">Отправлять iPhone адреса IPv4 и IPv6 одновременно (экспериментально)</string>
+    <string name="settings_wireless_offer_all_addresses_description">Обычно беспроводной CarPlay сообщает iPhone один адрес этого головного устройства, IPv4 или IPv6, и переходит на другой после неудачной попытки. Когда параметр включён, DiPlay отправляет сразу все адреса, на которых он принимает подключения. Пока не подтверждено ни на одном автомобиле: если беспроводной CarPlay перестанет подключаться, выключите параметр. Применяется при следующем подключении.</string>
+    <string name="settings_limit_control_connections">Ограничивать подключения к DiPlay (экспериментально)</string>
+    <string name="settings_limit_control_connections_description">Другое устройство в той же сети может открыть много простаивающих подключений к DiPlay и не дать подключиться iPhone. Когда параметр включён, DiPlay ограничивает число подключений от одного устройства и закрывает подключение, которое не завершило сопряжение за 30 секунд. По USB ещё не проверено. Если CarPlay перестал подключаться, выключите этот параметр. Применяется со следующего подключения.</string>
+</resources>

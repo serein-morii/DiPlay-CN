@@ -58,7 +58,10 @@ var L = {
     fail:"車載端末に接続できませんでした。接続を確認してもう一度お試しください。"},
   it: {prompt:"Inserisci il codice mostrato sulla head unit.",open:"Apri",wrong:"Codice errato. Tentativi rimasti: %1.",
     locked:"Troppi codici errati. Sulla head unit esci dalla pagina e riaprila per ottenere un nuovo codice.",
-    fail:"Impossibile raggiungere la head unit. Controlla la connessione e riprova."}
+    fail:"Impossibile raggiungere la head unit. Controlla la connessione e riprova."},
+  fr: {prompt:"Saisissez le code affiché sur l’autoradio.",open:"Ouvrir",wrong:"Code incorrect. Essais restants : %1.",
+    locked:"Trop de codes erronés. Sur l’autoradio, quittez la page puis rouvrez-la pour obtenir un nouveau code.",
+    fail:"Impossible de joindre l’autoradio. Vérifiez la connexion et réessayez."}
 };
 var lang = (navigator.language || "en").toLowerCase();
 var key = lang in L ? lang
@@ -68,7 +71,8 @@ var key = lang in L ? lang
   : lang.indexOf("uk") === 0 ? "uk"
   : lang.indexOf("ar") === 0 ? "ar"
   : lang.indexOf("ja") === 0 ? "ja"
-  : lang.indexOf("it") === 0 ? "it" : "en";
+  : lang.indexOf("it") === 0 ? "it"
+  : lang.indexOf("fr") === 0 ? "fr" : "en";
 var t = L[key];
 var $ = function(id) { return document.getElementById(id); };
 document.documentElement.lang = key;

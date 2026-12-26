@@ -115,6 +115,14 @@ class UpdateCatalogTest {
         ]}]
     """.trimIndent()
 
+    @Test fun releaseNotesHonorNullBodiesAndIncompleteEntries() {
+        val json = releaseWith(apkUrl = "${GITHUB}v0.2.22-cn.1/DiPlay-cn-v0.2.22-cn.1.apk")
+        fun withBody(value: String) = UpdateCatalog.parse(json.replace("{\"tag_name\"", "{\"body\":$value,\"tag_name\""))
+        assertEquals("", withBody("null")?.releaseNotes)
+        assertEquals("New audio", withBody("\"New audio\"")?.releaseNotes)
+        assertNull(UpdateCatalog.parse(json.replace("0.2.22", "0.2.99999999999999")))
+    }
+
     @Test
     fun acceptsTheAssetsOfARealRelease() {
         val release = UpdateCatalog.parse(releaseWith(apkUrl = "${GITHUB}v0.2.22-cn.1/DiPlay-cn-v0.2.22-cn.1.apk"))

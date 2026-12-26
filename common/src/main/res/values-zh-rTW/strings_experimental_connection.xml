@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">連線（實驗性）</string>
+    <string name="settings_wireless_offer_all_addresses">同時向 iPhone 傳送 IPv4 和 IPv6 位址（實驗性）</string>
+    <string name="settings_wireless_offer_all_addresses_description">無線 CarPlay 通常只把此車機的一個位址（IPv4 或 IPv6）告訴 iPhone，連線失敗後再換成另一個。開啟後，DiPlay 會一次傳送它正在監聽的所有位址。尚未在任何車上驗證：如果無線 CarPlay 無法連線，請關閉此項。下次連線時生效。</string>
+    <string name="settings_limit_control_connections">限制連到 DiPlay 的連線數（實驗性）</string>
+    <string name="settings_limit_control_connections_description">同一網路中的其他裝置可以對 DiPlay 開啟大量閒置連線，讓 iPhone 連不上。開啟後，DiPlay 會限制每台裝置可保持的連線數，並關閉 30 秒內未完成配對的連線。尚未透過 USB 測試。如果 CarPlay 無法連線，請關閉此項。下次連線時生效。</string>
+</resources>

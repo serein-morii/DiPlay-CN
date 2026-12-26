@@ -19,5 +19,9 @@
     <string name="carplay_night_schedule_same_time">Время начала и конца должно различаться.</string>
     <string name="carplay_night_hint">Сохраните и вернитесь в CarPlay.</string>
     <string name="carplay_night_ambient_hint">Используются порог и задержка ниже. Без датчика света используются настройки Android.</string>
+    <string name="settings_ambient_sensor_unavailable">Датчик света: недоступен. Это головное устройство не даёт приложениям доступа к датчику света. Выберите «%1$s» или «%2$s».</string>
+    <string name="settings_ambient_sensor_waiting">Датчик света: доступен, ожидаются показания</string>
+    <string name="settings_ambient_sensor_silent">Датчик света: доступен, но не передаёт показаний. Выберите «%1$s» или «%2$s».</string>
+    <string name="settings_ambient_sensor_reading">Датчик света: доступен, сейчас %1$d lux</string>
     <string name="carplay_night_time_note">Если в настройках оформления внутри CarPlay выбран автоматический режим, CarPlay также учитывает время iPhone. Даже если выбран режим «Всегда дневной», ночью CarPlay может отображаться в тёмном оформлении.</string>
 </resources>

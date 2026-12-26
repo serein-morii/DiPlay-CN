@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">Kết nối (thử nghiệm)</string>
+    <string name="settings_wireless_offer_all_addresses">Gửi cho iPhone cả địa chỉ IPv4 và IPv6 cùng lúc (thử nghiệm)</string>
+    <string name="settings_wireless_offer_all_addresses_description">CarPlay không dây thường chỉ cho iPhone một địa chỉ của hệ thống giải trí này, IPv4 hoặc IPv6, và chuyển sang địa chỉ còn lại sau một lần kết nối thất bại. Khi bật tùy chọn này, DiPlay gửi cùng lúc mọi địa chỉ mà nó đang lắng nghe. Chưa được xác nhận trên xe nào: nếu CarPlay không dây không kết nối được nữa, hãy tắt tùy chọn này. Áp dụng ở lần kết nối tiếp theo.</string>
+    <string name="settings_limit_control_connections">Giới hạn kết nối tới DiPlay (thử nghiệm)</string>
+    <string name="settings_limit_control_connections_description">Một thiết bị khác trong cùng mạng có thể mở nhiều kết nối không hoạt động tới DiPlay và khiến iPhone không kết nối được. Khi bật, DiPlay giới hạn số kết nối mà một thiết bị được giữ và đóng kết nối không ghép nối xong trong vòng 30 giây. Chưa được thử qua USB. Nếu CarPlay không còn kết nối được, hãy tắt tùy chọn này. Áp dụng ở lần kết nối tiếp theo.</string>
+</resources>

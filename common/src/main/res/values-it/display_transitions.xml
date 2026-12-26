@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">Schermata di attesa e passaggio nello schermo diviso (sperimentale)</string>
+    <string name="settings_display_transitions_description">Finché non arriva la prima immagine di CarPlay, mostra una schermata di attesa di DiPlay sulla head unit e sul quadro strumenti, per al massimo 5 secondi. Ricorda fino a tre dimensioni della finestra nello schermo diviso e copre un cambio di finestra con l’ultima immagine per al massimo 1,2 secondi; poi CarPlay ignora i tocchi fino al tocco nuovo successivo. Non è ancora confermato su nessuna auto: se l’immagine o il tocco non funzionano bene, disattivala. Si applica alla prossima connessione.</string>
+</resources>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tile titles on the side panel and in the add drawer. -->
+    <string name="panel_tile_clock">Horloge</string>
+    <string name="panel_tile_battery">Batterie</string>
+    <string name="panel_tile_tyres">Pneus</string>
+    <string name="panel_tile_system">Autoradio</string>
+    <string name="panel_tile_energy">Charge</string>
+    <string name="panel_tile_range">Autonomie</string>
+    <string name="panel_tile_soc">Niveau de charge</string>
+    <string name="panel_tile_kwh">Énergie de la batterie</string>
+    <string name="panel_tile_ev_range">Autonomie électrique</string>
+    <string name="panel_tile_avg_consumption">Consommation moyenne</string>
+    <string name="panel_tile_soh">Santé de la batterie</string>
+    <string name="panel_tile_odometer">Compteur kilométrique</string>
+    <string name="panel_tile_speed">Vitesse</string>
+    <string name="panel_tile_gear">Rapport</string>
+    <string name="panel_tile_battery_power">Puissance de la batterie</string>
+    <string name="panel_tile_accelerator">Accélérateur</string>
+    <string name="panel_tile_brake">Frein</string>
+    <string name="panel_tile_max_cell">Cellule la plus haute</string>
+    <string name="panel_tile_min_cell">Cellule la plus basse</string>
+    <string name="panel_tile_max_batt_temp">Temp. max. batterie</string>
+    <string name="panel_tile_min_batt_temp">Temp. min. batterie</string>
+    <string name="panel_tile_hv_volt">Tension HT</string>
+    <string name="panel_tile_hv_current">Courant HT</string>
+    <string name="panel_tile_v12">12 V</string>
+    <string name="panel_tile_outside_temp">Extérieur</string>
+    <string name="panel_tile_inside_temp">Intérieur</string>
+    <string name="panel_tile_light">Luminosité</string>
+    <string name="panel_tile_fuel">Carburant</string>
+    <string name="panel_tile_fuel_range">Autonomie carburant</string>
+    <string name="panel_tile_engine_rpm">Régime moteur</string>
+    <string name="panel_tile_energy_mode">Mode énergie</string>
+    <string name="panel_tile_drive_mode">Mode de conduite</string>
+    <string name="panel_tile_power_state">Contact</string>
+    <string name="panel_tile_insulation">Isolement</string>
+    <string name="panel_tile_compressor">Compresseur</string>
+    <string name="panel_tile_fan">Ventilation</string>
+    <string name="panel_tile_recirculation">Recyclage de l’air</string>
+    <string name="panel_tile_defrost">Désembuage</string>
+    <string name="panel_tile_wind_mode">Diffusion de l’air</string>
+    <string name="panel_tile_ac_control">Mode de la clim</string>
+    <string name="panel_tile_drl">Feux de jour</string>
+    <string name="panel_tile_turn_signal">Clignotants</string>
+    <string name="panel_tile_sunroof">Toit ouvrant</string>
+    <string name="panel_tile_lock">Serrure conducteur</string>
+    <string name="panel_tile_key_battery">Pile de la clé</string>
+    <string name="panel_tile_fuel_total">Carburant consommé</string>
+    <string name="panel_tile_hev_mileage">Kilométrage HEV</string>
+    <string name="panel_tile_ev_mileage">Kilométrage EV</string>
+
+    <!-- Grouped tiles that show several related signals side by side. -->
+    <string name="panel_tile_motor_rpm">Régime des moteurs</string>
+    <string name="panel_tile_motor_current">Courant des moteurs</string>
+    <string name="panel_tile_motor_temp">Temp. des moteurs</string>
+    <string name="panel_tile_inverter_temp">Temp. des onduleurs</string>
+    <string name="panel_tile_climate">Clim</string>
+    <string name="panel_tile_seat_driver">Siège conducteur</string>
+    <string name="panel_tile_seat_passenger">Siège passager</string>
+    <string name="panel_tile_lights">Feux</string>
+    <string name="panel_tile_doors">Portes</string>
+    <string name="panel_tile_windows">Vitres</string>
+    <string name="panel_tile_openings">Coffre / capot</string>
+    <string name="panel_tile_seatbelts">Ceintures</string>
+    <string name="panel_tile_occupancy">Sièges</string>
+    <string name="panel_tile_wipers">Essuie-glaces</string>
+
+    <!-- The panel editor and the add drawer. -->
+    <string name="panel_edit">Modifier</string>
+    <string name="panel_done">OK</string>
+    <string name="panel_add_tiles">Ajouter des tuiles</string>
+    <string name="panel_edit_hint">Maintenez une tuile et faites-la glisser pour la déplacer. Touchez la taille pour la changer, × pour la retirer.</string>
+    <string name="panel_no_data">Aucune donnée</string>
+    <string name="panel_group_clock">Horloge</string>
+    <string name="panel_group_energy">Énergie</string>
+    <string name="panel_group_drive">Conduite</string>
+    <string name="panel_group_climate">Climatisation</string>
+    <string name="panel_group_hybrid">Hybride</string>
+    <string name="panel_group_tech">Batterie</string>
+    <string name="panel_group_lights">Éclairage</string>
+    <string name="panel_group_safety">Sécurité</string>
+    <string name="panel_group_system">Système</string>
+    <string name="panel_group_body">Voiture</string>
+
+    <!-- Status words a tile value shows; the formatter carries these resource ids. -->
+    <string name="panel_state_on">Activé</string>
+    <string name="panel_state_off">Désactivé</string>
+    <string name="panel_state_open">Ouvert</string>
+    <string name="panel_state_closed">Fermé</string>
+    <string name="panel_state_locked">Verrouillé</string>
+    <string name="panel_state_unlocked">Déverrouillé</string>
+    <string name="panel_state_drive">Conduite</string>
+    <string name="panel_state_ok">OK</string>
+    <string name="panel_state_low">Faible</string>
+    <string name="panel_state_moving">En mouvement</string>
+    <string name="panel_mode_eco">Éco</string>
+    <string name="panel_mode_sport">Sport</string>
+    <string name="panel_mode_normal">Normal</string>
+    <string name="panel_mode_snow">Neige</string>
+    <string name="panel_wind_face">Visage</string>
+    <string name="panel_wind_feet">Pieds</string>
+    <string name="panel_wind_glass">Pare-brise</string>
+    <string name="panel_air_recirc">Recyclage</string>
+    <string name="panel_air_fresh">Air extérieur</string>
+    <string name="panel_air_auto">Auto</string>
+    <string name="panel_air_manual">Manuel</string>
+</resources>

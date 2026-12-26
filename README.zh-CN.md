@@ -1,6 +1,8 @@
 # DiPlay CN
 
-本仓库基于上游 DiPlay `v0.2.22`。桌面名称为 **DiPlay CN**，包名为 `com.shihab.diplay.cn`，可与官方正式版并存。
+0.2.23-cn.1 候选版整合上游 #1472 及前序改动。仅音乐走蓝牙时保留 A2DP，允许只读曲目信息。侧影像 ADB 读取无进展时及时退出。实车待验证。 [0.2.23](docs/RELEASE-NOTES-0.2.23.md) · [CN QA](docs/CN-0.2.23-VALIDATION.md)
+
+本仓库基于上游 DiPlay `v0.2.23`。桌面名称为 **DiPlay CN**，包名为 `com.shihab.diplay.cn`，可与官方正式版并存。
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -16,7 +18,7 @@
 
 ## CN 优化了什么
 
-每一版改动都记录在 **[CN 优化日志](docs/CN_OPTIMIZATIONS.md)**：什么时间、改了什么、为什么改。当前基于官方 `v0.2.22`。
+每一版改动都记录在 **[CN 优化日志](docs/CN_OPTIMIZATIONS.md)**：什么时间、改了什么、为什么改。当前基于官方 `v0.2.23`。
 
 - 自定义转向卡 CN 增强版：大小 30%–95%、透明度 20%–100% 滑块；昼夜玻璃跟随车机；卡片下方行程信息条（到达 · 时长 · 里程）；无线切换掉线不清卡。
 - 应用内更新（`0.2.10-cn.8` 起）：关于 → 检查更新，直接下载安装下一版，覆盖升级、设置保留。四通道：Gitee（默认）/ GitHub / gh-proxy.com / ghproxy.net。
@@ -39,9 +41,9 @@
 
 [0.2.22 完整说明](docs/RELEASE-NOTES-0.2.22.md)包含贡献链接及功能限制；构建和验证信息见[验证记录](docs/VALIDATION.md)。Android 7.0–8.1 尚需实车验证，不宣称所有车型的连接、音频或 Siri 问题均已解决。可选功能请停车后测试。
 
-### 请提供 0.2.22-cn.1 的新诊断报告
+### 请提供 0.2.23-cn.1 的新诊断报告
 
-1. 更新到 **0.2.22-cn.1**，复现问题并记录发生时间。开机／自动启动问题发生后，可手动打开 DiPlay 导出。
+1. 更新到 **0.2.23-cn.1**，复现问题并记录发生时间。开机／自动启动问题发生后，可手动打开 DiPlay 导出。
 2. 打开“**设置 → 诊断 → 保存诊断报告**”。Android 10+ 通常保存到 **Downloads/DiPlay**；Android 7.1–9 会请求存储权限并同样保存到该位置，也可点“选择保存位置”。如选择器或公共存储不可用，应用会使用专用外部或私有目录，并在确认中说明目的地。
 3. 使用确认中的**查看报告／分享**；没有分享应用时，可在报告视图中选择并复制文本。检查 `.txt` 并删除隐私信息，再附到匹配的[现有 CN 问题](https://github.com/serein-morii/DiPlay-CN/issues)，或[新建问题](https://github.com/serein-morii/DiPlay-CN/issues/new)。报告不会自动上传，请勿公开热点密码或私有认证文件。
 4. 注明车型／车机、DiLink/Android/完整固件版本、iPhone/iOS、USB／车机热点／Wi-Fi Direct／同一局域网、相关设置、复现步骤、预期与实际结果及故障时间。

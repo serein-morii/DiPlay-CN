@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_performance">Indications de performance sans fil (expérimental)</string>
+    <string name="settings_wireless_performance_description">Demande un Wi-Fi haute performance et, sous Android 10 ou plus récent, une faible latence, uniquement pendant CarPlay sans fil. Peut augmenter la consommation ; l’autoradio peut ignorer ces demandes. Désactivé par défaut. S’applique à la prochaine connexion.</string>
+</resources>

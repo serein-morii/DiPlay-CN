@@ -2,7 +2,7 @@
     <string name="existing_wifi_title">现有 Wi-Fi / 同一局域网</string>
     <string name="existing_wifi_description">使用已有路由器或随身 Wi-Fi。让 iPhone 和车机保持连接同一网络，并通过它上网。</string>
     <string name="existing_wifi_hint">现有 Wi-Fi · 两台设备保持连接同一 Wi-Fi，蓝牙保持开启，无需开启车机热点。</string>
-    <string name="existing_wifi_instructions">先在系统设置中将车机和 iPhone 连接同一外部 Wi-Fi，再准确填写它的名称和 WPA2 密码；仅开放网络可留空密码。路由器使用 WPA2 或 WPA2/WPA3 混合模式，并关闭客户端隔离。DiPlay 保持此 Wi-Fi 连接，不创建热点。</string>
+    <string name="existing_wifi_instructions">先在系统设置中将车机和 iPhone 连接同一外部 Wi-Fi，再准确填写它的名称和 WPA2 密码；没有密码的开放网络无法使用，因为 iPhone 只会在有密码的网络上启动无线 CarPlay。路由器使用 WPA2 或 WPA2/WPA3 混合模式，并关闭客户端隔离。DiPlay 保持此 Wi-Fi 连接，不创建热点。</string>
     <string name="existing_wifi_details">外部 Wi-Fi 详情</string>
     <string name="existing_wifi_ssid">外部 Wi-Fi 名称（SSID）</string>
     <string name="existing_wifi_password">外部 Wi-Fi 密码</string>
@@ -84,7 +84,7 @@
     <string name="home_public_preview">公开预览  ·\u0020%1$s</string>
     <string name="choose_iphone_prefix">选择 iPhone ·\u0020</string>
     <string name="audio_saved_value">已保存：%1$d</string>
-    <string name="about_public_preview_prefix">公开预览 ·\u0020</string>
+    <string name="about_public_preview_prefix">公开预览\u0020·\u0020%1$s</string>
     <string name="msg_car_hotspot_connect">DiPlay 通过车机热点“%1$s”连接。请在车机设置中开启热点后连接。</string>
     <string name="edit_saved_hotspot_prefix">编辑已保存的热点 ·\u0020</string>
     <string name="cluster_adb_multi_device">如果 ADB 列出多个设备，请使用 adb -s &lt;car-device-ID&gt; shell appops set %1$s GET_USAGE_STATS allow。用 adb devices 查询 ID。</string>
@@ -111,6 +111,14 @@
     <string name="android_9_compatibility">Android 9 兼容性</string>
     <string name="app_name">DiPlay</string>
     <string name="app_permissions">应用权限</string>
+    <string name="settings_permissions">权限</string>
+    <string name="settings_permissions_summary">DiPlay 需要的所有权限集中在一处。功能开关仍留在各自的功能中。</string>
+    <string name="settings_permission_overlay_missing">显示在其他应用上层：未允许。</string>
+    <string name="settings_permission_overlay_open">允许显示在其他应用上层</string>
+    <string name="settings_permission_accessibility_missing">无障碍服务已关闭，无法自动确认 USB 提示。</string>
+    <string name="settings_permission_grant_adb_hint">通过本地 ADB 授予无障碍、使用情况访问和显示在其他应用上层权限。系统设置与应用权限请使用上方按钮。</string>
+    <string name="settings_permission_grant_adb">通过 ADB 授权</string>
+    <string name="settings_permission_open">打开权限</string>
     <string name="app_settings">应用设置</string>
     <string name="apply_and_reconnect">应用并重新连接</string>
     <string name="audio">音频</string>
@@ -167,6 +175,8 @@
     <string name="connect">连接</string>
     <string name="connect_phone">连接手机</string>
     <string name="connect_when_diplay_opens">打开 DiPlay 时连接</string>
+    <string name="settings_bluetooth_auto_on">自动打开蓝牙</string>
+    <string name="settings_bluetooth_auto_on_description">适合在车辆休眠时关闭 Android 蓝牙的车机。打开 DiPlay 或启动无线 CarPlay 时，如果蓝牙已关闭，DiPlay 会将其打开。如果你在 DiPlay 运行期间关闭蓝牙，蓝牙会保持关闭，直到车机休眠后唤醒或 DiPlay 重新启动。Android 13 及更高版本需要 ADB。</string>
     <string name="connect_with_usb">通过 USB 连接</string>
     <string name="connect_your_iphone_with_a_usb_cable">请使用 USB 数据线连接 iPhone</string>
     <string name="connecting_bluetooth">正在连接蓝牙</string>
@@ -184,7 +194,6 @@
     <string name="could_not_save_image">无法保存图片</string>
     <string name="could_not_save_the_report">无法保存报告</string>
     <string name="could_not_start_carplay_return_to_diplay_and_check_app_per">无法启动 CarPlay。请返回 DiPlay 检查应用权限。</string>
-    <string name="custom_1_1_icon">自定义 1:1 图标</string>
     <string name="debug_logs">调试日志</string>
     <string name="default_icon">默认图标</string>
     <string name="default_placeholder_icon">默认占位图标</string>
@@ -193,6 +202,8 @@
     <string name="diplay">DiPlay</string>
     <string name="discard_changes_and_exit_settings">放弃更改并退出设置</string>
     <string name="disconnect">断开连接</string>
+    <string name="session_notification_channel">CarPlay 连接</string>
+    <string name="session_notification_running">CarPlay 连接运行中</string>
     <string name="discovering_iphone">正在查找 iPhone</string>
     <string name="display_and_performance">显示与性能</string>
     <string name="done">完成</string>
@@ -490,7 +501,7 @@
     <string name="adb_dashboard_does_not_send_map">仪表盘：%1$s，因此 iPhone 不发送地图。</string>
     <string name="adb_not_approved">DiPlay 尚未获得授权。点按“检查 ADB 访问”，然后在车机屏幕上允许 DiPlay。</string>
     <string name="adb_off">网络 ADB 已关闭。请在车机的开发者选项中开启。</string>
-    <string name="adb_network_not_answering">USB 调试已开启，但网络 ADB 没有回应。请在车机的开发者选项中开启网络 ADB；如果已经开启，请关掉再重新打开。</string>
+    <string name="adb_network_not_answering">USB 调试已开启，但网络 ADB 没有回应。请在车机的开发者选项中开启网络 ADB；如果已经开启，请关掉再重新打开。如果没有这个选项，请用 USB 连接电脑，在电脑上运行“adb tcpip 5555”；车机每次重启后都要重新运行。</string>
     <string name="adb_pairing_only">此车机仅提供需要配对的无线调试，DiPlay 暂不支持。</string>
     <string name="navi_mode_off">关闭</string>
     <string name="navi_mode_turn_on_by_navi">导航时开启</string>
@@ -546,6 +557,10 @@
     <string name="wheel_speed_for_tunnels_description">开启“向 iPhone 报告位置”后，DiPlay 还会发送车轮速度和挡位，让 Apple 地图在隧道和停车场里也能继续推算你的位置。会重新连接 CarPlay。需要在车机上开启网络 ADB。</string>
     <string name="video_while_parked">驻车时播放视频</string>
     <string name="video_while_parked_description">iOS 27：在 iPhone 上投送到 CarPlay 的视频会在车辆处于 P 挡时在车机屏幕上播放。挂出 P 挡时播放器会关闭；没有 ADB 时视频保持关闭，iPhone 只播放声音。普通 HTTPS 视频（例如来自 Safari）可以播放；受 FairPlay 保护的视频（例如 Apple TV+）需要获得授权的接收器，在这里无法播放。会重新连接 CarPlay。需要车机开启网络 ADB。</string>
+    <string name="settings_video_use_iphone_network">视频流量使用 iPhone 网络（实验性）</string>
+    <string name="settings_video_use_iphone_network_description">通过 iPhone 的互联网连接加载流媒体视频，可能会使用 iPhone 的移动数据。单个文件的视频仍使用车机网络。部分流媒体视频无法以这种方式播放，遇到这种情况请关闭此选项。从下一个打开的视频起生效。</string>
+    <string name="video_off_gear_unreadable">车机屏幕无法播放视频：DiPlay 读不到挡位。</string>
+    <string name="video_gear_no_reply">车机的 ADB 没有回应挡位读取。</string>
     <string name="cluster_song">仪表盘显示歌曲</string>
     <string name="cluster_song_description">CarPlay 正在播放的歌曲名和歌手会显示在仪表盘的音乐卡片中，并同步播放和暂停状态。卡片以比亚迪的“其他”音源显示，因为仪表盘不会绘制 CarPlay 自身的音源。立即生效。需要车机开启网络 ADB。</string>
     <string name="cluster_song_gate">自动激活音乐卡片</string>
@@ -554,6 +569,9 @@
     <string name="video_play">播放</string>
     <string name="video_pause">暂停</string>
     <string name="video_cannot_play">此视频无法在车机屏幕上播放。受保护的视频（例如 Apple TV+）需要获得授权的接收器。</string>
+    <string name="video_cannot_load">视频已停止加载。请检查连接后重试。</string>
+    <string name="video_cannot_play_here">此视频无法在车机屏幕上播放：车机无法读取或解码其格式。</string>
+    <string name="video_cannot_play_on_car">此视频无法在车机屏幕上播放。</string>
     <string name="safe_area_mapping_summary">安全区域：%1$d x %2$d，位于 (%3$d, %4$d)，画面 %5$d x %6$d</string>
     <string name="navigation_widget_label">CarPlay 导航</string>
     <string name="navigation_widget_description">来自 CarPlay 的下一个转弯、距离、到达时间和歌曲</string>
@@ -596,7 +614,7 @@
     <string name="btn_open_overlay_setting">前往开启【显示在其他应用上层】</string>
     <string name="manual_grant_cmd_hint">或在电脑终端执行以下 ADB 命令一键授权：</string>
     <string name="adb_cluster_activity_label">仪表地图</string>
-    <string name="adb_cluster_activity_mode">DiLink 4 仪表视频（ADB，实验性）</string>
+    <string name="adb_cluster_activity_mode">通过 ADB 的 DiLink 4 仪表视频（实验性）</string>
     <string name="adb_cluster_activity_description">通过内置ADB直接在已验证仪表副屏启动地图。请先授权ADB，再重新连接iPhone。</string>
     <string name="adb_cluster_authorize">授权 ADB / 重试仪表移动</string>
     <string name="adb_cluster_open">重试仪表地图</string>
@@ -633,6 +651,7 @@
     <string name="hotspot_control_timeout">等待车机热点开启超时，请在车机设置中开启。</string>
     <string name="hotspot_control_failed">车机热点开启失败，请在车机设置中开启。</string>
     <string name="byd_adb_features">比亚迪功能 · 需要 ADB</string>
+    <string name="settings_car_hotspot_adb">通过 ADB 的车载热点</string>
     <string name="location_reporting_reconnects">更改此设置会重新连接当前 CarPlay 会话。</string>
     <string name="diagnostic_report_saved_in_app">由于公共保存位置不可用，报告已私密保存到 DiPlay。您可以在此分享或查看报告。不会自动发送任何内容。</string>
     <string name="diagnostic_report_saved_to_path">报告已保存到：\n%1$s\n\n您也可以在此分享或查看报告。不会自动发送任何内容。</string>
@@ -647,6 +666,11 @@
     <string name="wheel_keys_adb_failed">ADB 不可用：%1$s</string>
     <string name="wheel_keys_open_settings">打开无障碍设置</string>
     <string name="wheel_keys_no_settings">此车机没有无障碍设置页面，请使用 ADB 按钮。</string>
+    <string name="settings_wheel_keys_restart">重启 DiPlay 以启动服务 · ADB</string>
+    <string name="settings_wheel_keys_restart_description">DiPlay 已重新允许此服务，但 Android 没有启动它。通过车机的 ADB 重启 DiPlay 可能解决此问题。CarPlay 会断开。</string>
+    <string name="settings_wheel_keys_restart_title">重启 DiPlay？</string>
+    <string name="settings_wheel_keys_restart_message">DiPlay 会关闭并重新打开。如果 CarPlay 已连接，它会断开。请仅在停车时操作。如果有效，DiPlay 打开约 10 秒后方向盘按键会恢复。\n\n成功一次后，如果车辆启动时打开了 DiPlay 而服务又卡住，DiPlay 会自动执行同样的操作：每次启动只执行一次，并且只在 CarPlay 连接之前。</string>
+    <string name="settings_wheel_keys_restart_confirm">重启 DiPlay</string>
     <string name="wheel_zoom_behaviour">模式键</string>
     <string name="wheel_zoom_behaviour_toggle">切换，直到再次按下</string>
     <string name="wheel_zoom_behaviour_timed">缩放 5 秒</string>
@@ -667,8 +691,9 @@
     <string name="settings_usb_charging">iPhone 充电</string>
     <string name="settings_usb_charging_normal">标准（2.4 A）</string>
     <string name="settings_usb_charging_reduced">降低（1.5 A）</string>
+    <string name="settings_usb_charging_medium">中等（1 A）</string>
     <string name="settings_usb_charging_low">低（0.5 A）</string>
-    <string name="settings_usb_charging_description">DiPlay 通过 USB 允许 iPhone 使用的充电电流。如果有线 CarPlay 每隔几秒断开、iPhone 自行重新连接，可能是车机 USB 口供电不足：请先试「降低」，再试「低」。iPhone 充电会变慢。下次 USB 连接时生效。</string>
+    <string name="settings_usb_charging_description">DiPlay 通过 USB 允许 iPhone 使用的充电电流。如果有线 CarPlay 每隔几秒断开、iPhone 自行重新连接，可能是车机 USB 口供电不足：请先试「降低」，再试「中等」，最后试「低」。iPhone 充电会变慢。下次 USB 连接时生效。</string>
     <string name="wheel_joystick_auto_off">摇杆自动关闭</string>
     <string name="wheel_joystick_auto_off_description">15 秒内无按键操作或开始导航时，按键恢复控制音乐和音量。</string>
     <string name="wheel_joystick_on">摇杆已开启</string>
@@ -732,7 +757,13 @@
     <string name="side_panel_show">侧边面板</string>
     <string name="side_panel_full_screen">⤢ 全屏</string>
     <string name="main_buffered_audio">缓冲音乐（实验性）</string>
-    <string name="main_buffered_audio_description">支持此功能的应用（如 Apple Music）会提前发送约两分钟的音乐，因此短暂的 Wi-Fi 中断不会被听到。其他应用保持原样。会重新连接 CarPlay。</string>
+    <string name="main_buffered_audio_description">支持此功能的应用（如 Apple Music）会提前发送约两分钟的音乐，因此短暂的 Wi-Fi 中断不会被听到。其他应用保持原样。下次连接时生效。</string>
+    <string name="settings_car_bluetooth_audio">CarPlay 音频走车机蓝牙（实验性）</string>
+    <string name="settings_car_bluetooth_audio_description">DiPlay 不向 iPhone 提供 CarPlay 音频，音乐、导航和通话会经由 iPhone 与车机的蓝牙连接播放。保持 iPhone 与车机配对，并将车机音源选为蓝牙。如果声音只在 iPhone 上播放，请关闭此项。连接期间更改此项，确认后才会重连 CarPlay。</string>
+    <string name="settings_car_bluetooth_music_focus">恢复车辆蓝牙音乐（实验性）</string>
+    <string name="settings_car_bluetooth_music_focus_description">仅在“通过车辆蓝牙播放 CarPlay 音频”开启时有效。当收音机等其他车载应用占用声音后，在 iPhone 开始播放时，以及在 iPhone 播放期间回到 CarPlay 时，DiPlay 会请求车辆的蓝牙播放器取回声音。不会向 iPhone 发送任何内容。适用于 Android 自带的蓝牙播放器；带有自有蓝牙应用的车机可能会忽略此请求。</string>
+    <string name="settings_car_music_link_drop">CarPlay 期间断开车机蓝牙音乐（实验性）</string>
+    <string name="settings_car_music_link_drop_description">在部分车机上，车辆自身与 iPhone 的蓝牙音乐连接会在 CarPlay 音乐开始时立即将其暂停。开启后，CarPlay 运行期间 DiPlay 只断开与本次会话 iPhone 的音乐连接，CarPlay 结束后尝试重新连接；在部分车机上无法做到，CarPlay 结束后车机蓝牙音乐可能保持断开。在车机允许的情况下，CarPlay 运行期间 DiPlay 还会关闭车机中该 iPhone 的蓝牙音乐设置，并在结束后重新开启；如果车机在此之前关机，DiPlay 会在下次打开时重新开启该设置。车辆蓝牙通话和配对保持不变。CarPlay 音频通过车辆蓝牙播放时不起作用。有线连接时使用在 DiPlay 中选择的 iPhone。下次连接时生效。</string>
     <string name="call_echo_cancellation">通话回声消除（实验性）</string>
     <string name="call_echo_cancellation_description">尝试减少 CarPlay 通话中发送给对方的扬声器回声。效果取决于车载主机。下次连接 CarPlay 时生效。</string>
     <string name="call_voice_filter">更清晰的通话人声（实验性）</string>
@@ -742,13 +773,29 @@
     <string name="phone_audio_route_apps">其他应用的 VoIP 通话使用车机电话音频（实验性）</string>
     <string name="phone_audio_route_apps_description">当 WhatsApp、Telegram、Zoom 等其他应用处于语音或视频通话时执行同样操作。语音留言和普通录音不受影响，因为车机在此状态下会静音普通麦克风。需要 DiPlay 保持运行，因此同时会开启方向盘按键无障碍服务。默认关闭。</string>
     <string name="smooth_video">流畅视频（实验性）</string>
-    <string name="smooth_video_description">按 iPhone 为每一帧标记的时间加上一段短延迟显示 CarPlay 主画面，而不是解码后立即显示。延迟会自动调整，让大多数帧能及时解码；仍未按时准备好的帧会立即显示。滚动可能更均匀，但触控响应会变慢。画面调整不适用。会重新连接 CarPlay。</string>
+    <string name="smooth_video_description">按 iPhone 为每一帧标记的时间加上一段短延迟显示 CarPlay 主画面，而不是解码后立即显示。延迟会自动调整，让大多数帧能及时解码；仍未按时准备好的帧会立即显示。滚动可能更均匀，但触控响应会变慢。画面调整不适用。下次连接时生效。</string>
     <string name="settings_mtk_decoder_tuning">MTK 解码器低延迟（实验性）</string>
     <string name="settings_mtk_decoder_tuning_description">检测到所选视频格式可使用 %1$s。有专用 MTK 低延迟解码器时优先使用；旧版 OMX 解码器则先尝试无重排加低延迟，再尝试仅低延迟。解码器拒绝配置或运行失败时会自动回退。它可能降低画面延迟，但某些固件可能卡顿或解码失败。下次连接 CarPlay 时生效。</string>
     <string name="settings_direct_video_output">直接视频输出（实验性）</string>
-    <string name="settings_direct_video_output_description">将 CarPlay 画面直接交给车机的系统合成器，而不是在 DiPlay 窗口内绘制。可将延迟降低约一次屏幕刷新。画面调整不适用。会重新连接 CarPlay。</string>
+    <string name="settings_direct_video_output_description">将 CarPlay 画面直接交给车机的系统合成器，而不是在 DiPlay 窗口内绘制。可将延迟降低约一次屏幕刷新。画面调整不适用。下次连接时生效。</string>
     <string name="settings_low_latency_decoder">低延迟解码（实验性）</string>
-    <string name="settings_low_latency_decoder_description">要求高通视频解码器在每一帧解码后立即输出，而不是保留后续帧，并由专用线程立即显示每个已解码的帧，无需等待下一帧到达。可将延迟降低数十毫秒。如果画面出现花屏或卡住，请关闭。下次连接时生效。</string>
+    <string name="settings_low_latency_decoder_description">要求视频解码器在每一帧解码后立即输出，而不是保留后续帧，并由专用线程立即显示每个已解码的帧，无需等待下一帧到达。低延迟请求本身仅适用于高通解码器；在包括 Spreadtrum 在内的其他解码器上，该选项仍会启用专用输出线程。可将延迟降低数十毫秒。如果画面出现花屏或卡住，请关闭。下次连接时生效。</string>
+    <string name="settings_wifi_channel_scan">Wi-Fi 信道扫描</string>
+    <string name="settings_wifi_channel_scan_description">扫描 2.4 GHz Wi-Fi，为 Wi-Fi Direct 推荐 1、6、11 中最空闲的信道。仅统计恰好位于信道 1、6、11 上的网络。</string>
+    <string name="settings_wifi_channel_scan_button">扫描 Wi-Fi 信道</string>
+    <string name="settings_wifi_channel_scan_scanning">正在扫描 Wi-Fi 网络…</string>
+    <string name="settings_wifi_channel_scan_empty">在信道 1、6、11 上未找到网络。仅统计恰好位于这些信道上的网络。</string>
+    <string name="settings_wifi_channel_scan_channel">信道 %1$d：%2$d 个网络，最强 %3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">信道 %1$d：无网络</string>
+    <string name="settings_wifi_channel_scan_recommend">推荐信道：%1$d</string>
+    <string name="settings_wifi_channel_scan_apply">使用信道 %1$d</string>
+    <string name="settings_wifi_channel_scan_needs_location">请打开定位并授予精确位置权限以扫描 Wi-Fi 网络。</string>
+    <string name="settings_wifi_channel_scan_failed">Wi-Fi 扫描失败。请稍后再试。</string>
+    <string name="settings_wifi_channel_scan_wifi_off">请打开车机 Wi-Fi 以扫描网络。</string>
+    <string name="settings_wifi_channel_scan_band_change">当前选择为 %1$s。使用信道 %2$d 会将 Wi-Fi Direct 切换到 2.4 GHz。</string>
+    <string name="settings_wifi_channel_scan_session_running">CarPlay 连接时无法扫描。</string>
+    <string name="settings_weak_device_mode">低配车机模式（实验性）</string>
+    <string name="settings_weak_device_mode_description" formatted="false">专为低配车机设计的一键开关：将分辨率降至 75%（如果高于 75%），使用直接视频输出，并将音乐缓冲（无线）设为最稳定的值，音乐开始和暂停会稍有延迟。开启期间，画面调整不适用。关闭后会撤销开启期间对这些设置所做的任何更改。下次 CarPlay 连接时生效。</string>
     <string name="settings_fps_counter">FPS 计数器</string>
     <string name="settings_fps_counter_description">在 CarPlay 右上角显示计数器：每秒显示的帧数（50 及以上为绿色，30 及以上为黄色，低于 30 为红色）、每秒从 iPhone 接收的帧数以及解码时间。画面静止时帧数很少，因为 iPhone 不发送帧。</string>
     <string name="car_button_in_carplay">CarPlay 中的车辆按钮</string>
@@ -757,6 +804,17 @@
     <string name="car_button_name">名称</string>
     <string name="car_button_description">CarPlay 会在应用列表中显示此图标和名称。点按即可返回车辆自带的界面。更改将在 CarPlay 下次连接时生效。</string>
     <string name="car_button_saved_next_connection">已保存。CarPlay 将在下次连接时显示新的图标和名称。</string>
+    <string name="settings_car_brand_title">车标品牌</string>
+    <string name="settings_car_brand_summary">选择 CarPlay 在应用列表中显示的比亚迪车标。仅当名称仍为默认或车标名称时才一并更新；选择车标会替换自定义图片。</string>
+    <string name="settings_car_brand_default">默认（BYD）</string>
+    <string name="settings_car_brand_wangchao">王朝</string>
+    <string name="settings_car_brand_haiyang">海洋</string>
+    <string name="settings_car_brand_fangchengbao">方程豹</string>
+    <string name="settings_car_brand_denza">腾势</string>
+    <string name="settings_car_brand_yangwang">仰望</string>
+    <string name="settings_car_brand_linghui">领汇</string>
+    <string name="settings_car_brand_reset_image">重置为品牌车标</string>
+<string name="settings_car_brand_reset">恢复默认车标与名称</string>
     <string name="this_head_unit_has_no_image_picker">此车机没有图片选择器。</string>
 
     <!-- Optional BYD ambient lighting. -->
@@ -803,8 +861,8 @@
     <string name="settings_ambient_colors_hint_follow">点按灯光可以使用的颜色。灯光会在你选的颜色之间变化。</string>
     <string name="settings_ambient_colors_hint_fixed">点按要使用的颜色。固定模式只显示一种颜色。</string>
     <string name="settings_ambient_colors_hint_album">颜色取自专辑封面。关闭“跟随专辑封面”即可自己选择颜色。</string>
-    <string name="settings_ambient_swatch">颜色%1$d</string>
-    <string name="settings_ambient_swatch_selected">颜色%1$d，已选</string>
+    <string name="settings_ambient_swatch">颜色%1$d · %2$s</string>
+    <string name="settings_ambient_swatch_selected">颜色%1$d · %2$s，已选</string>
     <string name="settings_ambient_brightness_value">第%1$d档，共6档</string>
     <string name="settings_ambient_select_one">至少选择一种颜色</string>
     <string name="settings_ambient_brightness">亮度上限</string>
@@ -847,14 +905,14 @@
     <string name="cluster_small_window_access_missing">自动优先用 ADB 读方向盘「小屏/全屏导航」（与「仅在小屏/全屏显示地图」相同）。未授权 ADB 时，可再授予「使用情况访问」作为备用，然后重连。</string>
     <string name="cluster_small_window_adb_ok">ADB 仪表模式：%1$s · 自动跟随方向盘小屏/全屏导航。</string>
     <string name="cluster_small_window_grant_access">去授权使用情况访问</string>
-    <string name="boot_start_repair">开机自启 · ADB 修复（实验）</string>
+    <string name="boot_start_repair">开机自启 · ADB 修复（实验性）</string>
     <string name="boot_start_repair_desc">部分固件会拦截第三方应用的开机广播。此操作通过车机自身的 ADB 通道，把 DiPlay 加入后台运行白名单，让开机广播能送达。执行一次即可；车机固件升级后如失效可重新执行。</string>
     <string name="boot_start_repair_result">开机自启修复结果：%1$s</string>
     <string name="boot_start_repair_running">正在应用开机自启白名单…</string>
     <string name="bt_suspend_delay">蓝牙暂停延时</string>
     <string name="bt_suspend_delay_option">连接 %1$d 秒后</string>
-    <string name="bt_suspend_during_carplay">CarPlay 期间暂停车机蓝牙 · 需要 ADB</string>
-    <string name="bt_suspend_during_carplay_description">手机与车机保持免提连接时，来电会同时弹出车机蓝牙电话和 CarPlay 电话。开启后：CarPlay 连接期间通过 ADB 暂停车机蓝牙，来电只在 CarPlay 响应；蓝牙关闭期间，CarPlay 通话改走中控喇叭和车机麦克风，不再走电话免提。CarPlay 结束或下次无线连接握手前会自动恢复蓝牙。配对不受影响。更改在下次连接时生效。</string>
+    <string name="bt_suspend_during_carplay">CarPlay 期间暂停车机蓝牙</string>
+    <string name="bt_suspend_during_carplay_description">手机与车机保持免提连接时，来电会同时弹出车机蓝牙电话和 CarPlay 电话。开启后：CarPlay 连接期间暂停车机蓝牙，来电只在 CarPlay 响应；蓝牙关闭期间，CarPlay 通话改走中控喇叭和车机麦克风，不再走电话免提。CarPlay 结束或下次无线连接握手前会自动恢复蓝牙。配对不受影响。更改在下次连接时生效。Android 13 及更高版本需要 ADB。</string>
     <string name="check_for_updates">检查更新</string>
     <string name="cn_changelog_missing">本包未附带 CN 更新日志。</string>
     <string name="cn_changelog_title">CN 各版更新日志</string>
@@ -873,7 +931,7 @@
     <string name="update_channel_mirror2">国内加速镜像（ghproxy.net）</string>
     <string name="update_check_failed">无法连接更新服务器：%1$s。请稍后再试。</string>
     <string name="update_download_failed">下载失败：%1$s。请检查车机网络。</string>
-    <string name="update_downloading">正在下载更新…</string>
+    <string name="update_downloading">正在下载 · %1$d%%</string>
     <string name="update_install_failed">未能打开安装器。请允许 DiPlay 安装未知应用后重试。</string>
     <string name="update_allow_unknown">在刚打开的页面允许 DiPlay 安装未知应用，返回后自动继续安装。</string>
     <string name="settings_ambient_car_rhythm">车辆原厂音乐律动</string>
@@ -893,7 +951,13 @@
     <string name="update_install">安装 %1$s</string>
     <string name="update_failed">更新失败</string>
     <string name="update_available_home">有可用更新</string>
+    <string name="update_available_dialog_message">DiPlay %1$s 已可下载。可以现在下载，也可以稍后在「设置 → 关于」中安装。</string>
     <string name="update_saved_to">已保存到 %1$s</string>
+    <string name="update_installed_version">已安装版本：%1$s</string>
+    <string name="update_latest_version">最新可用版本：%1$s</string>
+    <string name="update_release_notes">更新说明：</string>
+    <string name="update_no_release_notes">暂无更新说明。</string>
+    <string name="update_no_internet">DiPlay 无法连接 GitHub。请检查网络连接后重试。</string>
     <string name="backup_title">备份设置</string>
     <string name="backup_open">在手机上备份或恢复</string>
     <string name="backup_open_description">显示二维码，同一网络内的手机浏览器即可导出或导入 DiPlay 设置。离开页面后服务自动停止。</string>
@@ -910,10 +974,12 @@
     <string name="settings_cluster_menu_small_state_small">小屏中</string>
     <string name="settings_cluster_menu_small_state_full">全屏</string>
     <string name="settings_cluster_menu_small_state_unknown">等待识别</string>
-    <string name="settings_car_bluetooth_audio">CarPlay 音频走车机蓝牙（实验）</string>
-    <string name="settings_car_bluetooth_audio_description">DiPlay 不向 iPhone 提供 CarPlay 音频，音乐、导航和通话会经由 iPhone 与车机的蓝牙连接播放。保持 iPhone 与车机配对，并将车机音源选为蓝牙。如果声音只在 iPhone 上播放，请关闭此项。更改后会重连 CarPlay。</string>
-    <string name="settings_media_over_bluetooth">音乐走车机蓝牙，导航仍走 CarPlay（实验）</string>
-    <string name="settings_media_over_bluetooth_description">DiPlay 不向 iPhone 提供音乐音频流，音乐经由 iPhone 与车机的蓝牙连接播放；导航语音、提示音、通话和 Siri 仍走 CarPlay。保持 iPhone 与车机配对，并将车机音源选为蓝牙。如果音乐暂停或从 iPhone 播放，请关闭此项。更改后会重连 CarPlay。</string>
+
+
+    <string name="settings_media_over_bluetooth">音乐走车机蓝牙，导航仍走 CarPlay（实验性）</string>
+    <string name="settings_media_over_bluetooth_description">DiPlay 不向 iPhone 提供音乐音频流，音乐经由 iPhone 与车机的蓝牙连接播放；导航语音、提示音、通话和 Siri 仍走 CarPlay。保持 iPhone 与车机配对，并将车机音源选为蓝牙。如果音乐暂停或从 iPhone 播放，请关闭此项。连接期间更改此项，确认后才会重连 CarPlay。</string>
+    <string name="settings_update_offer_dialog">发现更新时弹窗提示</string>
+    <string name="settings_update_offer_dialog_description">每日检查发现新版本后，DiPlay 还会在自己的主屏幕上询问一次是否下载。CarPlay 运行或启动期间不会询问。DiPlay 不会检查车辆是否正在行驶。</string>
     <string name="setup_guide">设置向导</string>
     <string name="setup_guide_description">识别你的 DiLink 版本，选择连接方式，并开启适合你车机的功能。</string>
     <string name="setup_step_of">第 %1$d 步，共 %2$d 步</string>
@@ -949,6 +1015,15 @@
     <string name="settings_gesture_disabled">关闭</string>
     <string name="settings_gesture_disabled_hint">已关闭向下滑动打开快捷菜单的手势。</string>
     <string name="settings_gesture_disabled_action">快捷菜单 · 关闭下滑（点按切换）</string>
+
+
+
+
+
+
+
+
+
     <string name="cluster_small_window_card_opacity">小屏转向卡 · 透明度</string>
     <string name="settings_disable_media_key_audio_focus">禁用媒体按键音频焦点（实验性）</string>
     <string name="settings_disable_media_key_audio_focus_description">CarPlay 音乐播放时不再由 DiPlay 申请媒体音频焦点。若车机将实体音量键路由给 DiPlay，导致音量键无法调节音量，请开启此项。部分依赖音频焦点的车机可能无法继续使用方向盘播放、暂停和切歌键。下次连接 CarPlay 时生效。</string>
@@ -968,14 +1043,20 @@
     <string name="settings_carplay_same_task_description">适用于在卡片或画中画窗口中显示 DiPlay 的桌面，例如迪友桌面卡片、嘟嘟桌面画中画。CarPlay 会像 0.2.11 及更早版本一样在 DiPlay 自己的窗口中打开，不再单独全屏打开。下次打开 CarPlay 时生效，不会断开连接。</string>
     <string name="settings_hotspot_name_non_english">热点名称含中文或其他非英文字符时，部分车机广播的名称 iPhone 找不到，CarPlay 会停在「正在准备 CarPlay…」。如出现这种情况，请把车机热点改为英文字母和数字的名称。</string>
     <string name="settings_speech_without_low_rates">USB 下更清晰的导航语音（实验性）</string>
-    <string name="settings_speech_without_low_rates_description">USB 连接时，iPhone 可能以 8 kHz 电话音质发送导航播报和 Siri 的语音回答。开启后不再为这类声音提供 8 和 16 kHz，让 iPhone 选择更高的采样率。如果播报没有声音，请关闭。会重新连接 CarPlay。</string>
+    <string name="settings_speech_without_low_rates_description">USB 连接时，iPhone 可能以 8 kHz 电话音质发送导航播报和 Siri 的语音回答。开启后不再为这类声音提供 8 和 16 kHz，让 iPhone 选择更高的采样率。如果播报没有声音，请关闭。下次连接时生效。</string>
     <string name="settings_call_at_call_rate">通话使用其自身采样率（实验性）</string>
-    <string name="settings_call_at_call_rate_description">以通话自身的采样率（8、16、24 或 32 kHz）的 PCM 提供通话音频，而不是 48 kHz 的 Opus，与原厂 CarPlay 接收器一致。下次连接时生效。如果通话没有声音，请关闭此项。</string>
+    <string name="settings_call_at_call_rate_description">以通话自身的采样率（8、16、24 或 32 kHz）的 PCM 提供通话音频，而不是 48 kHz 的 Opus，与原厂 CarPlay 接收器一致。仅限 USB 数据线：通过 Wi-Fi 时 iPhone 会把所有 CarPlay 声音留在手机上，因此无线连接提供常规格式。下次连接时生效。如果通话没有声音，请关闭此项。</string>
+    <string name="settings_wheel_long_press_seek">长按下一首/上一首快进快退（实验性）</string>
+    <string name="settings_wheel_long_press_seek_description">在方向盘为长按“下一首”和“上一首”发送单独按键的车机上（比亚迪 DiLink 3），长按会快进或快退约 2.5 秒，而不是没有反应。尚未在 iPhone 上测试。下次连接时生效。</string>
+    <string name="settings_declare_automatic_appearance">告诉 iPhone CarPlay 外观为自动（实验性）</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone 连接时告诉它 CarPlay 及其地图自动选择浅色或深色，DiPlay 自 0.2.16 起一直这样做。如果 CarPlay 不跟随“CarPlay 日夜模式”设置，请关闭此项。下次连接时生效。</string>
     <string name="bluetooth_connections_not_real">此车机的系统蓝牙回报“已连接”，但实际上没有连到 iPhone：连一个不存在的服务也回报成功。这里的蓝牙由厂商自己的模块处理，应用无法使用，所以此车机无法使用无线 CarPlay。请尝试 USB 连接。</string>
     <string name="bluetooth_cannot_open_connections">此车机的系统蓝牙无法为应用建立连接：固件没有提供应用连接要用的那一部分。车机自己的蓝牙通话和音乐不受影响，但此车机无法使用无线 CarPlay。请尝试 USB 连接。</string>
     <string name="bluetooth_will_not_stay_on_hint">如果蓝牙在那里打不开，或打开后又自己关闭，说明这台车机的蓝牙只供它自己的通话和音乐使用，应用无法使用。这种情况下无法使用无线 CarPlay，请改用 USB 线。</string>
     <string name="settings_fce_cluster_guidance">FCE 仪表导航（实验性）</string>
     <string name="settings_fce_cluster_guidance_description">在 FCE 平台车机上，通过车机的车辆服务把 CarPlay 转向箭头和到下一路口的距离显示在仪表的导航界面。仅在一辆车上测试过；如果仪表显示异常，请关闭。</string>
+    <string name="settings_direct_hud">HUD 直连导航（实验性）</string>
+    <string name="settings_direct_hud_description">把箭头、距离和道路名称直接发送给原车的 HUD 接收程序，代替平时的 HUD 和仪表输出。请确认仪表上仍显示转向箭头；如果有内容缺失，请关闭。下次 CarPlay 连接时生效。</string>
     <string name="settings_cluster_music">仪表音乐（实验性）</string>
     <string name="settings_cluster_music_description">在仪表地图上显示方形专辑封面。可选择临时（8秒）或常驻封面；切歌时，歌曲名称和艺人始终在封面上显示8秒。位置和大小更改立即生效。需要仪表投屏及iPhone歌曲信息。</string>
     <string name="settings_cluster_music_mode">封面显示模式</string>
@@ -1013,10 +1094,15 @@
     <string name="connection_help_usb_device_not_iphone">请用 USB 数据线连接车机的 USB 数据接口或 CarPlay 接口，拔掉其他 USB 设备，并解锁 iPhone。</string>
     <string name="car_hotspot_details_differ">车机热点设置与 DiPlay 中保存的不同</string>
     <string name="connection_help_car_hotspot_details_differ">请在“连接设置”中点击“编辑已保存的热点”，从车机热点设置中复制名称和密码，然后重试。</string>
+    <string name="existing_wifi_needs_password">共享的 Wi-Fi 需要密码</string>
+    <string name="connection_help_existing_wifi_needs_password">iPhone 只会在有密码的 Wi-Fi 上启动无线 CarPlay。请在“连接设置”中填入路由器的 WPA2 密码。如果路由器没有密码，请先设置一个，并让车机和 iPhone 重新连接。然后重试。</string>
     <string name="hotspot_interface_not_found">DiPlay 中保存的热点网络接口在此车机上不存在</string>
     <string name="connection_help_hotspot_interface_not_found">请在“连接设置”中点击“编辑已保存的热点”，清空“热点网络接口（可选）”，然后重试。</string>
+    <string name="settings_hotspot_interface_needed">此车机的 Android 没有 Wi-Fi 服务，DiPlay 未找到热点网络接口</string>
+    <string name="settings_hotspot_interface_needed_help">请在“连接设置”中点击“编辑已保存的热点”，在“热点网络接口（可选）”中填写车机热点的网络接口，然后重试。</string>
     <string name="connection_help_car_hotspot_off">请在车机设置中开启车机热点，然后重试。</string>
     <string name="last_connection_attempt">上次连接尝试（%1$s）：%2$s</string>
+    <string name="last_carplay_connection_problem">上次 CarPlay 连接（%1$s）：%2$s</string>
     <string name="connection_help_hotspot">请确认车机热点已开启，且名称和密码与 DiPlay 设置一致。若支持，使用 5 GHz 后重试。</string>
     <string name="connection_help_iphone_wifi">保持 Wi-Fi 和蓝牙开启。在 iPhone 上连接车机热点并启用自动加入，然后重试。若仍失败，请保存诊断报告。</string>
     <string name="connection_help_permissions">请在车机上允许 DiPlay 所需的 USB、附近设备或位置信息权限，然后重试。</string>
@@ -1030,9 +1116,13 @@
     <string name="settings_mfi_target_description">只有车机上插着 CH341 认证适配器时才选择 USB/CH341。没有适配器时请选择「本地离线」。下次连接时生效。</string>
     <string name="settings_call_speakerphone">通话使用扬声器</string>
     <string name="settings_call_speakerphone_description">适用于用作车机的 Android 手机或平板：CarPlay 通话从扬声器播放而不是听筒，并使用免提麦克风。车机上请保持关闭。从下一次通话开始生效。</string>
+    <string name="settings_call_media_output">通话改走媒体输出（实验性）</string>
+    <string name="settings_call_media_output_description">适用于音乐有声音、CarPlay 通话却没有声音的车机：通话按播放音乐的方式播放，不进入 Android 的通话模式，并用普通麦克风录音。Android 自带的通话回声消除和降噪不会运行，如果对方听到回声，请打开「通话回声消除」。通话音量跟随媒体音量。打开「CarPlay 通话使用车机电话音频」时，此设置不起作用。通话已经有声音时请保持关闭。从下一次通话开始生效。</string>
     <string name="settings_navigation_attenuation">导航播报音量</string>
     <string name="settings_navigation_attenuation_value">%1$d dB</string>
     <string name="settings_navigation_attenuation_description">仅降低 CarPlay 导航播报音量，不影响音乐和通话。调整立即生效，车机自身的导航音量仍可使用。</string>
+    <string name="settings_call_attenuation">通话对方人声音量</string>
+    <string name="settings_call_attenuation_description">在不改变车辆通话音量的情况下，降低 CarPlay 通话中对方的人声。无论通话使用哪个输出，调整都会立即生效。除非通话声音有杂音或不清晰，否则请保持 0 dB。在一辆 BYD Han（DiLink 3）上，听音测试中约 -12 至 -16 dB 时通话清晰。</string>
     <string name="settings_car_hotspot_control">车辆热点</string>
     <string name="settings_auto_car_hotspot_system_description">打开 DiPlay 时及无线连接前开启已保存的车辆热点。DiPlay 需要 Android 的“修改系统设置”权限；无需 ADB。若要在完全重启后也有热点，请同时开启“车辆启动后打开 DiPlay”。热点不会自动关闭。</string>
     <string name="settings_write_settings_granted">“修改系统设置”权限：已允许</string>
@@ -1040,6 +1130,7 @@
     <string name="settings_write_settings_allow">允许权限</string>
     <string name="settings_wifi_direct_scan_pause">CarPlay 期间暂停车机 Wi-Fi 搜索 · 需要 ADB</string>
     <string name="settings_wifi_direct_scan_pause_description">Wi-Fi 直连时，车机每隔几秒搜索一次 Wi-Fi 网络，每次搜索都会让音乐和画面卡顿。开启后，CarPlay 运行期间 DiPlay 会暂停这个搜索。这段时间车机也不会自动连接已知网络（例如手机热点），可以在车机 Wi-Fi 设置里手动连接；CarPlay 结束后恢复。关闭后车机可以自动连接。下次连接时生效。</string>
+    <string name="settings_car_hotspot_scan_pause_description">部分车机在车载热点运行时仍保持自身的 Wi-Fi 客户端开启，并定期搜索网络；每次搜索都会让音乐短暂中断。开启后，仅在这类车机上，CarPlay 运行期间 DiPlay 会暂停此搜索。在此期间，车辆也不会自动连接已知网络（例如手机热点），直到 CarPlay 结束。关闭此项可让车辆自动连接。下次连接时生效。</string>
     <string name="temporary_system_bars">临时显示系统栏（5 秒）</string>
     <string name="temporary_system_bars_description">开启后，使用与 DiPlay 设置手势相同数量的手指向上滑动，暂时显示车机状态栏和导航栏 5 秒；向下滑动仍打开 DiPlay 设置。如果与车机手势冲突，请关闭此功能。部分设备可能无法显示。</string>
     <string name="wheel_media_play_pause">方向盘播放／暂停按钮</string>
@@ -1058,6 +1149,8 @@
     <string name="settings_launcher_bubble_unlocked">位置已解锁</string>
     <string name="settings_launcher_bubble_hold_to_lock">长按 锁定</string>
     <string name="settings_launcher_bubble_hold_to_unlock">长按 解锁</string>
+    <string name="settings_video_lifecycle_guard">视频解码器交接保护（实验性）</string>
+    <string name="settings_video_lifecycle_guard_description">串行处理视频解码器启动与释放，原生操作忙碌时延后重复申请。无法取消已卡住的驱动调用。默认关闭，下次连接生效。</string>
 
     <string name="settings_hotspot_interface">热点网络接口（可选）</string>
     <string name="settings_hotspot_interface_description">仅用于把热点放在 Android 不认为是 Wi-Fi 热点的网络接口上的车机，例如部分吉利、领克及其它高通车机上的 eth0.3。留空则自动查找。</string>
@@ -1116,7 +1209,7 @@
     <string name="settings_turn_camera_capture_seconds">剩余 %1$d 秒</string>
     <string name="settings_turn_camera_capture_channel">通道 %1$d / %2$d</string>
     <string name="settings_side_view_title">转向侧影像 · 实验性，未实车验证（参数为汉 DM-i 实测）</string>
-    <string name="settings_side_view_experimental_suffix">（实验）</string>
+    <string name="settings_side_view_experimental_suffix">（实验性）</string>
     <string name="settings_side_view_enable">打转向灯显示对应侧摄像头（实验性）</string>
     <string name="settings_side_view_description">打灯即出该侧画面；倒车和原车 360 永远优先，信号失真时画面自动隐藏</string>
     <string name="settings_side_view_warning">实验性功能，未经过实车验证。通过车机网络 ADB 读取转向灯、车速、挡位（与仪表歌曲卡片同一通道），并打开厂商 AVM 摄像头。需要：车机开启一次网络 ADB、使用情况访问权、悬浮窗权限。倒车、原车 360、数据失效都会隐藏画面——请先停车测试，切勿依赖它驾驶。</string>
@@ -1149,4 +1242,17 @@
     <string name="settings_side_view_camera_log">摄像头日志</string>
     <string name="settings_turn_camera_capture_mark_left">这是左侧</string>
     <string name="settings_turn_camera_capture_mark_right">这是右侧</string>
+    <string name="settings_fit_screen_shape">避开刘海和圆角</string>
+    <string name="settings_fit_screen_shape_description">适用于用作车机的手机或平板。让 CarPlay 的按钮和程序栏避开摄像头刘海和屏幕圆角，地图仍铺满全屏。在会话菜单中设置的安全区域优先。下次连接时生效；在会话期间开启时，返回 CarPlay 后可能会立即重新连接。</string>
+    <string name="settings_safe_area_fitted_summary">安全区域：已避开刘海和圆角，%1$d x %2$d，位于 (%3$d, %4$d)，画面 %5$d x %6$d</string>
+    <string name="settings_wifi_direct_unavailable">不可用</string>
+    <string name="settings_wifi_direct_unsupported_help">请在“连接设置”中选择“车载热点”或“现有 Wi-Fi / 同一局域网”，然后重试。</string>
+    <string name="wired_teardown_pending">USB 清理仍在进行中。请断开 iPhone，稍候，然后点按“%1$s”。</string>
+    <!-- Dashboard song: artist on the card, experimental persistent writer; ambient lighting: short beats -->
+    <string name="settings_cluster_song_artist">仪表盘音乐卡片显示歌手</string>
+    <string name="settings_cluster_song_artist_hint">只影响仪表盘音乐卡片，Android 媒体信息仍保留歌手。立即生效。</string>
+    <string name="settings_cluster_song_worker">常驻仪表写入进程（实验性）</string>
+    <string name="settings_cluster_song_worker_hint">通过 ADB 保持一个写入进程常驻，不再每次更新都启动新进程，并从车机自身的软件读取音乐来源 ID。音乐卡片不更新时可以试试；已经正常显示就保持关闭。立即生效。</string>
+    <string name="settings_ambient_short_beats">保留短拍</string>
+    <string name="settings_ambient_short_beats_description">落在两次灯光写入之间的短拍也会显示到灯上，灯光可能闪动得更频繁。保存后生效。</string>
 </resources>

@@ -19,6 +19,7 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.core.graphics.drawable.toBitmap
 import com.shilapi.xcertplay.airplay.CarPlayMediaButton
+import com.shilapi.xcertplay.airplay.LongPressSeekKeys
 import com.shilapi.xcertplay.compat.AudioFocusRequestCompat
 import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.hud.BydOutputSettings
@@ -42,6 +43,11 @@ internal object CarPlayMediaKeys {
         PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val seekHold = MediaSeekHold(
+        schedule = { task, delayMillis -> mainHandler.postDelayed(task, delayMillis) },
+        cancel = mainHandler::removeCallbacks,
+        note = ::noteMediaKey,
+    )
     private val artworkQueue = NowPlayingArtworkQueue(
         worker = Executors.newSingleThreadExecutor { task ->
             Thread(task, "diplay-now-playing-artwork").apply { isDaemon = true }
@@ -55,6 +61,7 @@ internal object CarPlayMediaKeys {
     private val ambientColorCache = LinkedHashMap<Int, Int?>()
     private var initialAlbumRecovery = InitialAlbumRecovery()
     private var initialAlbumRetry: Runnable? = null
+    private var vehicleMute: VehicleMediaMuteController? = null
     private var controller: CarPlayController? = null
     private var session: MediaSession? = null
     private var focusRequest: AudioFocusRequestCompat? = null
@@ -66,7 +73,12 @@ internal object CarPlayMediaKeys {
     private var appContext: Context? = null
     private var mediaAudioActive = false
     /** "CarPlay audio over the car's Bluetooth" was on when the controller attached. */
+    private var musicOverBluetooth = false
     private var carBluetoothAudio = false
+    /** The attached session's diagnostic log. */
+    private var report: (String) -> Unit = {}
+    /** Asks the car's own Bluetooth player for audio focus (#1450); made on first use, replaced in tests. */
+    internal var carBluetoothPlayerFocus: CarBluetoothPlayerFocus? = null
     /** The session only shows what is playing: no audio focus, no transport actions, keys only logged. */
     private var displayOnly = false
     private var nowPlaying = CarPlayNowPlaying()
@@ -75,18 +87,25 @@ internal object CarPlayMediaKeys {
     private val artworkCache = LinkedHashMap<Int, Bitmap?>()
     private var placeholder: Bitmap? = null
 
+    /** [report] writes a line to the session's diagnostic report. */
     @Synchronized
-    fun attach(context: Context, next: CarPlayController) {
+    fun attach(context: Context, next: CarPlayController, report: (String) -> Unit = {}) {
         if (controller !== next) {
             releaseLocked()
             artworkOwner = artworkQueue.newSession()
         }
         appContext = context.applicationContext
         controller = next
+        this.report = report
         // Read once per connection, as the session's audio setup reads it.
         carBluetoothAudio = AirPlayPersistence.loadCarBluetoothAudio(context.applicationContext)
+        musicOverBluetooth = carBluetoothAudio || AirPlayPersistence.loadMediaOverBluetooth(context.applicationContext)
+        if (vehicleMute == null) vehicleMute = VehicleMediaMuteController(context, next)
         GeelyWheelKeys.start(context)
         com.shilapi.xcertplay.media.AmbientMusicController.claimPlaybackOwner(next)
+        next.manualMediaControlListener = {
+            synchronized(this) { if (controller === next) vehicleMute?.manualControl() }
+        }
         next.playbackListener = { playing ->
             com.shilapi.xcertplay.media.AmbientMusicController.phonePlaybackChanged(next, playing)
             onIphonePlaying(next, playing)
@@ -103,6 +122,7 @@ internal object CarPlayMediaKeys {
     fun detach(expected: CarPlayController?) {
         if (expected == null || controller !== expected) return
         com.shilapi.xcertplay.media.AmbientMusicController.releasePlaybackOwner(expected)
+        expected.manualMediaControlListener = null
         expected.playbackListener = null
         expected.nowPlayingListener = null
         expected.artworkListener = null
@@ -118,9 +138,41 @@ internal object CarPlayMediaKeys {
 
     /** The iPhone started or stopped playing; may run on any thread. */
     private fun onIphonePlaying(expected: CarPlayController, playing: Boolean) {
+        mainHandler.post { synchronized(this) { if (controller === expected) vehicleMute?.playbackChanged() } }
         if (playing) mainHandler.post {
-            synchronized(this) {
-                if (controller === expected) regainFocusLocked(onIphonePlaybackResume = true)
+            val askPlayer = synchronized(this) {
+                if (controller !== expected) return@synchronized null
+                regainFocusLocked(onIphonePlaybackResume = true)
+                carBluetoothPlayerRequestLocked()
+            }
+            askPlayer?.invoke("iphone-playing")
+        }
+    }
+
+    /**
+     * The CarPlay screen is shown again (the host's onStart); main thread. With car Bluetooth audio the iPhone plays
+     * on while another car app, such as the radio, keeps the sound (#1450), so coming back asks for it again.
+     */
+    fun onCarPlayScreenShown() {
+        val askPlayer = synchronized(this) { if (nowPlaying.playing) carBluetoothPlayerRequestLocked() else null }
+        askPlayer?.invoke("screen-back")
+    }
+
+    /**
+     * How to ask the car's own Bluetooth player to take audio focus back, or null when DiPlay must not: only with
+     * "CarPlay audio over the car's Bluetooth", where DiPlay plays nothing and holds no focus itself, and with
+     * "Bring back the car's Bluetooth music (experimental)" on, read at each use.
+     * The returned request runs outside the monitor.
+     */
+    private fun carBluetoothPlayerRequestLocked(): ((String) -> Unit)? {
+        val context = appContext ?: return null
+        if (controller == null || !carBluetoothAudio || !AirPlayPersistence.loadCarBluetoothMusicFocus(context)) return null
+        val player = carBluetoothPlayerFocus ?: CarBluetoothPlayerFocus.android(context).also { carBluetoothPlayerFocus = it }
+        val sessionReport = report
+        return { reason ->
+            player.ask(reason) { line ->
+                Log.i(TAG, line)
+                sessionReport(line)
             }
         }
     }
@@ -130,6 +182,7 @@ internal object CarPlayMediaKeys {
         mainHandler.post {
             synchronized(this) {
                 if (controller !== expected) return@synchronized
+                vehicleMute?.mediaChanged()
                 // Resolve retained state at delivery: a queued callback cannot roll a replay back.
                 val update = expected.nowPlayingSnapshot()
                 val previousArtwork = artwork
@@ -204,7 +257,7 @@ internal object CarPlayMediaKeys {
 
     private fun albumRecoveryEnabled(): Boolean {
         val context = appContext ?: return false
-        if (ClusterMusicSettings.enabled(context)) return true
+        if (ClusterMusicSettings.enabled(context) || com.shilapi.xcertplay.airplay.ClusterPlayerSettings.enabled(context)) return true
         val settings = com.shilapi.xcertplay.media.AmbientMusicSettings.load(context)
         return settings.enabled && settings.colorSource == com.shilapi.xcertplay.media.AmbientColorSource.ALBUM
     }
@@ -309,7 +362,7 @@ internal object CarPlayMediaKeys {
      * pause and skip stay with the car's own Bluetooth (AVRCP) session.
      */
     private fun ensureDisplayOnlyLocked() {
-        if (!carBluetoothAudio || session != null || nowPlaying.title.isNullOrBlank()) return
+        if (!musicOverBluetooth || session != null || nowPlaying.title.isNullOrBlank()) return
         val context = appContext ?: return
         displayOnly = true
         session = MediaSession(context, "DiPlay CarPlay").apply {
@@ -411,7 +464,11 @@ internal object CarPlayMediaKeys {
     }
 
     private fun releaseLocked() {
+        vehicleMute?.stop()
+        vehicleMute = null
+        controller?.manualMediaControlListener = null
         focusOwner = null
+        report = {}
         controller?.let(com.shilapi.xcertplay.media.AmbientMusicController::releasePlaybackOwner)
         artworkOwner = null
         initialAlbumRetry?.let(mainHandler::removeCallbacks)
@@ -420,6 +477,7 @@ internal object CarPlayMediaKeys {
         ambientColorCache.clear()
         artworkQueue.clear()
         dropSessionLocked()
+        musicOverBluetooth = false
         carBluetoothAudio = false
         mediaAudioActive = false
         nowPlaying = CarPlayNowPlaying()
@@ -472,7 +530,25 @@ internal object CarPlayMediaKeys {
 
     private fun notUsed(source: String) {
         Log.i(TAG, "media key $source not used by CarPlay")
-        WheelKeyLog.note("media key $source not used by CarPlay")
+        WheelKeyLog.noteAwaitingRelease("media $source", "media key $source not used by CarPlay")
+    }
+
+    /** [timing] goes on the key's "not used" line: when its release came after its downTime (#1190). */
+    private fun notUsedReleased(source: String, timing: String) {
+        Log.i(TAG, "media key $source not used by CarPlay$timing")
+        WheelKeyLog.released("media $source", timing)
+    }
+
+    /**
+     * A wheel long press with the long-press seek setting on (#1190): Fast Forward or Rewind, held on the
+     * iPhone by [seekHold]. Main thread.
+     */
+    private fun seek(index: Int, source: String, event: KeyEvent) =
+        seekHold.onKey(index, source, event, CarPlayVideo::onMediaKey) { synchronized(this) { controller } }
+
+    private fun noteMediaKey(message: String) {
+        Log.i(TAG, message)
+        WheelKeyLog.note(message)
     }
 
     /** A steering-wheel media key captured outside the Android key stream (Geely/Lynk). */
@@ -486,7 +562,10 @@ internal object CarPlayMediaKeys {
 
     private val callback = CarPlayMediaCallback(
         experimentalDiLink3Keys = { appContext?.let(BydOutputSettings::carPlayCallControls) == true },
+        longPressSeek = { appContext?.let(AirPlayPersistence::loadWheelLongPressSeek) == true },
+        seek = ::seek,
         notUsed = ::notUsed,
+        notUsedReleased = ::notUsedReleased,
         send = ::send,
     )
 
@@ -497,6 +576,7 @@ internal object CarPlayMediaKeys {
     private val displayOnlyCallback = CarPlayMediaCallback(
         experimentalDiLink3Keys = { appContext?.let(BydOutputSettings::carPlayCallControls) == true },
         notUsed = ::notUsed,
+        notUsedReleased = ::notUsedReleased,
     ) { _, source -> leftToCar(source) }
 
     private fun leftToCar(source: String) {
@@ -609,20 +689,41 @@ internal object CarPlayMediaKeys {
  * Media-session input → CarPlay presses. Hardware keys arrive as button events and keep the toggle;
  * media controllers (not hardware keys) call [onPlay] and [onPause] with an explicit intent.
  * A button that is not a CarPlay key goes to [notUsed]: a car that sends its own code for a wheel key
- * then shows that code in the report, instead of looking like a car that sent nothing (#610).
+ * then shows that code in the report, instead of looking like a car that sent nothing (#610). Its release
+ * goes to [notUsedReleased] with when it came, so the report shows whether a car sends a long press at its
+ * threshold or at the release (#1190).
+ *
+ * With [longPressSeek] on, DiLink 3's long-press next and previous keys ([seekKeys], matched by the name
+ * KeyEvent.keyCodeToString gives their code) go to [seek] as Fast Forward and Rewind, press and release alike.
  */
 internal class CarPlayMediaCallback(
     private val experimentalDiLink3Keys: () -> Boolean = { false },
+    private val longPressSeek: () -> Boolean = { false },
+    private val seekKeys: LongPressSeekKeys = CarPlayMediaButton.longPressSeekKeys,
+    private val seek: (index: Int, source: String, event: KeyEvent) -> Unit = { _, _, _ -> },
     private val notUsed: (source: String) -> Unit = {},
+    private val notUsedReleased: (source: String, timing: String) -> Unit = { _, _ -> },
+    private val uptime: () -> Long = SystemClock::uptimeMillis,
     private val send: (index: Int, source: String) -> Unit,
 ) : MediaSession.Callback() {
+    private val unusedTiming = KeyHoldTiming<Int>(uptime)
+
     override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
         @Suppress("DEPRECATION")
         val event = mediaButtonIntent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
         val press = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        seekKeys.seekFor(event.keyCode)?.takeIf { longPressSeek() }?.let { seekIndex ->
+            seek(seekIndex, KeyEvent.keyCodeToString(event.keyCode), event)
+            return true
+        }
         val index = CarPlayMediaButton.forKeyCode(event.keyCode, experimentalDiLink3Keys())
         if (index == null) {
-            if (press) notUsed(KeyEvent.keyCodeToString(event.keyCode))
+            if (press) {
+                unusedTiming.pressed(event.keyCode, event)
+                notUsed(KeyEvent.keyCodeToString(event.keyCode))
+            } else {
+                unusedTiming.after(event.keyCode, event)?.let { notUsedReleased(KeyEvent.keyCodeToString(event.keyCode), it) }
+            }
             return super.onMediaButtonEvent(mediaButtonIntent)
         }
         if (press) send(index, KeyEvent.keyCodeToString(event.keyCode))

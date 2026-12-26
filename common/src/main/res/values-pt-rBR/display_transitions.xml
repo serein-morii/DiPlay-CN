@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">Tela de espera e transição na tela dividida (experimental)</string>
+    <string name="settings_display_transitions_description">Até chegar a primeira imagem do CarPlay, mostra uma tela de espera do DiPlay na central e no painel, por no máximo 5 segundos. Lembra até três tamanhos de janela da tela dividida e cobre uma troca de janela com a última imagem por no máximo 1,2 segundo; depois o CarPlay ignora os toques até o próximo toque novo. Ainda não foi confirmado em nenhum carro: se a imagem ou o toque falharem, desligue isto. Vale na próxima conexão.</string>
+</resources>

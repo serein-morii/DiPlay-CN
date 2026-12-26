@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tile titles on the side panel and in the add drawer. -->
+    <string name="panel_tile_clock">시계</string>
+    <string name="panel_tile_battery">배터리</string>
+    <string name="panel_tile_tyres">타이어</string>
+    <string name="panel_tile_system">헤드 유닛</string>
+    <string name="panel_tile_energy">충전량</string>
+    <string name="panel_tile_range">주행 가능 거리</string>
+    <string name="panel_tile_soc">충전 상태</string>
+    <string name="panel_tile_kwh">배터리 에너지</string>
+    <string name="panel_tile_ev_range">EV 주행 가능 거리</string>
+    <string name="panel_tile_avg_consumption">평균 소비</string>
+    <string name="panel_tile_soh">배터리 상태</string>
+    <string name="panel_tile_odometer">누적 주행 거리</string>
+    <string name="panel_tile_speed">속도</string>
+    <string name="panel_tile_gear">기어</string>
+    <string name="panel_tile_battery_power">배터리 출력</string>
+    <string name="panel_tile_accelerator">가속 페달</string>
+    <string name="panel_tile_brake">브레이크</string>
+    <string name="panel_tile_max_cell">최고 셀</string>
+    <string name="panel_tile_min_cell">최저 셀</string>
+    <string name="panel_tile_max_batt_temp">배터리 최고 온도</string>
+    <string name="panel_tile_min_batt_temp">배터리 최저 온도</string>
+    <string name="panel_tile_hv_volt">고전압 전압</string>
+    <string name="panel_tile_hv_current">고전압 전류</string>
+    <string name="panel_tile_v12">12 V</string>
+    <string name="panel_tile_outside_temp">실외</string>
+    <string name="panel_tile_inside_temp">실내</string>
+    <string name="panel_tile_light">조도</string>
+    <string name="panel_tile_fuel">연료</string>
+    <string name="panel_tile_fuel_range">연료 주행 가능 거리</string>
+    <string name="panel_tile_engine_rpm">엔진 회전수</string>
+    <string name="panel_tile_energy_mode">에너지 모드</string>
+    <string name="panel_tile_drive_mode">주행 모드</string>
+    <string name="panel_tile_power_state">시동</string>
+    <string name="panel_tile_insulation">절연</string>
+    <string name="panel_tile_compressor">컴프레서</string>
+    <string name="panel_tile_fan">송풍</string>
+    <string name="panel_tile_recirculation">내기 순환</string>
+    <string name="panel_tile_defrost">성에 제거</string>
+    <string name="panel_tile_wind_mode">바람 방향</string>
+    <string name="panel_tile_ac_control">에어컨 모드</string>
+    <string name="panel_tile_drl">주간 주행등</string>
+    <string name="panel_tile_turn_signal">방향 지시등</string>
+    <string name="panel_tile_sunroof">선루프</string>
+    <string name="panel_tile_lock">운전석 잠금</string>
+    <string name="panel_tile_key_battery">키 배터리</string>
+    <string name="panel_tile_fuel_total">연료 사용량</string>
+    <string name="panel_tile_hev_mileage">HEV 주행 거리</string>
+    <string name="panel_tile_ev_mileage">EV 주행 거리</string>
+
+    <!-- Grouped tiles that show several related signals side by side. -->
+    <string name="panel_tile_motor_rpm">모터 회전수</string>
+    <string name="panel_tile_motor_current">모터 전류</string>
+    <string name="panel_tile_motor_temp">모터 온도</string>
+    <string name="panel_tile_inverter_temp">인버터 온도</string>
+    <string name="panel_tile_climate">에어컨</string>
+    <string name="panel_tile_seat_driver">운전석</string>
+    <string name="panel_tile_seat_passenger">조수석</string>
+    <string name="panel_tile_lights">조명</string>
+    <string name="panel_tile_doors">도어</string>
+    <string name="panel_tile_windows">창문</string>
+    <string name="panel_tile_openings">트렁크 / 후드</string>
+    <string name="panel_tile_seatbelts">안전벨트</string>
+    <string name="panel_tile_occupancy">좌석</string>
+    <string name="panel_tile_wipers">와이퍼</string>
+
+    <!-- The panel editor and the add drawer. -->
+    <string name="panel_edit">편집</string>
+    <string name="panel_done">완료</string>
+    <string name="panel_add_tiles">타일 추가</string>
+    <string name="panel_edit_hint">타일을 길게 누른 채 끌어 순서를 바꾸세요. 크기를 탭하면 바뀌고, ×를 탭하면 제거됩니다.</string>
+    <string name="panel_no_data">데이터 없음</string>
+    <string name="panel_group_clock">시계</string>
+    <string name="panel_group_energy">에너지</string>
+    <string name="panel_group_drive">주행</string>
+    <string name="panel_group_climate">공조</string>
+    <string name="panel_group_hybrid">하이브리드</string>
+    <string name="panel_group_tech">배터리</string>
+    <string name="panel_group_lights">조명</string>
+    <string name="panel_group_safety">안전</string>
+    <string name="panel_group_system">시스템</string>
+    <string name="panel_group_body">차량</string>
+
+    <!-- Status words a tile value shows; the formatter carries these resource ids. -->
+    <string name="panel_state_on">켜짐</string>
+    <string name="panel_state_off">꺼짐</string>
+    <string name="panel_state_open">열림</string>
+    <string name="panel_state_closed">닫힘</string>
+    <string name="panel_state_locked">잠김</string>
+    <string name="panel_state_unlocked">잠금 해제</string>
+    <string name="panel_state_drive">주행</string>
+    <string name="panel_state_ok">정상</string>
+    <string name="panel_state_low">부족</string>
+    <string name="panel_state_moving">움직이는 중</string>
+    <string name="panel_mode_eco">에코</string>
+    <string name="panel_mode_sport">스포츠</string>
+    <string name="panel_mode_normal">일반</string>
+    <string name="panel_mode_snow">스노우</string>
+    <string name="panel_wind_face">얼굴</string>
+    <string name="panel_wind_feet">발</string>
+    <string name="panel_wind_glass">앞유리</string>
+    <string name="panel_air_recirc">내기</string>
+    <string name="panel_air_fresh">외기</string>
+    <string name="panel_air_auto">자동</string>
+    <string name="panel_air_manual">수동</string>
+</resources>

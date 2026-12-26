@@ -1,0 +1,16 @@
+<resources>
+    <string name="maphost_title">Mon lanceur</string>
+    <string name="maphost_smaller">Plus petit</string>
+    <string name="maphost_larger">Plus grand</string>
+    <string name="maphost_stopped">DiPlay s’est arrêté ; en attente de son retour</string>
+    <string name="maphost_not_installed">DiPlay n’est pas installé</string>
+    <string name="maphost_connecting">Connexion à %1$s</string>
+    <string name="maphost_refused">DiPlay a refusé la connexion</string>
+    <string name="maphost_requesting">Demande de la carte à DiPlay</string>
+    <string name="maphost_missing">DiPlay n’a envoyé aucune carte</string>
+    <string name="maphost_disabled">Activez « Partager la carte en direct avec d’autres lanceurs » dans DiPlay</string>
+    <string name="maphost_unsupported">Cet autoradio est trop ancien (Android 11 ou version ultérieure requis)</string>
+    <string name="maphost_error">DiPlay n’a pas pu afficher la carte : %1$s</string>
+    <string name="maphost_live">Carte en direct de DiPlay. Touchez-la pour ouvrir CarPlay.</string>
+    <string name="maphost_waiting">Carte rattachée ; en attente de CarPlay</string>
+</resources>

@@ -109,7 +109,14 @@ var L = {
     picking:"Lettura del file…",invalid:"Questo file non è un backup delle impostazioni di DiPlay.",
     open:"Scegli il file e importa",
     done:"Importate %1 impostazioni, saltate %2.",fail:"Importazione non riuscita. Controlla la connessione e riprova.",
-    reportTitle:"Report diagnostico",reportText:"Salva il report diagnostico di questa head unit come file di testo. I dati del protocollo e le credenziali sono esclusi.",report:"Scarica report"}
+    reportTitle:"Report diagnostico",reportText:"Salva il report diagnostico di questa head unit come file di testo. I dati del protocollo e le credenziali sono esclusi.",report:"Scarica report"},
+  fr: {title:"Paramètres DiPlay",sub:"Sauvegardez ou restaurez les paramètres de DiPlay depuis ce téléphone.",
+    exportTitle:"Exporter",exportText:"Enregistre les paramètres actuels de cet autoradio dans un fichier.",export:"Exporter les paramètres",
+    importTitle:"Importer",importText:"Charge un fichier de paramètres exporté depuis un autoradio DiPlay. Les paramètres absents du fichier gardent leur valeur actuelle.",
+    picking:"Lecture du fichier…",invalid:"Ce fichier n’est pas une sauvegarde de paramètres DiPlay.",
+    open:"Choisir un fichier et importer",
+    done:"Paramètres importés : %1 ; ignorés : %2.",fail:"Échec de l’importation. Vérifiez la connexion et réessayez.",
+    reportTitle:"Rapport de diagnostic",reportText:"Enregistre le rapport de diagnostic de cet autoradio dans un fichier texte. Les données de protocole et les identifiants sont exclus.",report:"Télécharger le rapport"}
 };
 var lang = (navigator.language || "en").toLowerCase();
 var key = lang in L ? lang
@@ -119,7 +126,8 @@ var key = lang in L ? lang
   : lang.indexOf("uk") === 0 ? "uk"
   : lang.indexOf("ar") === 0 ? "ar"
   : lang.indexOf("ja") === 0 ? "ja"
-  : lang.indexOf("it") === 0 ? "it" : "en";
+  : lang.indexOf("it") === 0 ? "it"
+  : lang.indexOf("fr") === 0 ? "fr" : "en";
 var t = L[key];
 var previewCopy = {
   en: ["Choose file and preview", "Restore %1 settings and skip %2? Settings may take effect at the next CarPlay connection. No reconnect will be started automatically."],

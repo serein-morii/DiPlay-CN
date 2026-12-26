@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.content.pm.ActivityInfo
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,4 +63,30 @@ class DiPlayMapPanelTest {
     @Test fun bindsTheDebugBuild() = assertBinds("com.shihab.diplay.hudtest")
 
     @Test fun bindsTheAutomotiveBuild() = assertBinds("com.shilapi.xcertplay")
+
+    @Test fun aRefusedStartOfDiPlayDoesNotCloseTheHomeScreen() {
+        val pkg = "com.shihab.diplay"
+        answerMapService(pkg)
+        val launcher = ComponentName(pkg, "$pkg.Launcher")
+        shadowOf(app.packageManager).apply {
+            addOrUpdateActivity(ActivityInfo().apply { packageName = pkg; name = launcher.className })
+            addIntentFilterForActivity(launcher,
+                IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        }
+        val refused = mutableListOf<String?>()
+        val context = object : ContextWrapper(app) {
+            override fun bindService(service: Intent, conn: ServiceConnection, flags: Int) = true
+
+            override fun startActivity(intent: Intent) {
+                refused += intent.component?.shortClassName
+                throw IllegalStateException("Can't change activity type once set")
+            }
+        }
+
+        DiPlayMapPanel(context).apply { start() }.openCarPlay()
+
+        // CarPlay first, then DiPlay itself.
+        assertEquals(2, refused.size)
+        assertEquals(launcher.shortClassName, refused.last())
+    }
 }

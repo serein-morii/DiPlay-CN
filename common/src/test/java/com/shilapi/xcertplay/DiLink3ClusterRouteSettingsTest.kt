@@ -44,10 +44,11 @@ class DiLink3ClusterRouteSettingsTest {
         CarPlayBackgroundSession.clear()
     }
 
-    @Test @org.junit.Ignore("CN behavior differs") fun platform21OnDiLink3ShowsTheWarningInsteadOfTheSwitchesAndTurningItOffClearsBoth() {
+    @Test fun platform21OnDiLink3ShowsTheWarningInsteadOfTheSwitchesAndTurningItOffClearsBoth() {
+        installBydCarSettings(activity)
         DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_3)
         AirPlayPersistence.saveLegacyClusterEnabled(activity, true)
-        renderAdvanced()
+        renderNavigation()
 
         assertFalse(hasText(R.string.platform21_cluster_mode))
         assertFalse(hasText(R.string.adb_cluster_activity_mode))
@@ -64,25 +65,37 @@ class DiLink3ClusterRouteSettingsTest {
     @Test fun diLink3WithNeitherRouteOffersNeitherSwitch() {
         DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_3)
         AirPlayPersistence.saveClusterMapEnabled(activity, true)
-        renderAdvanced()
+        renderNavigation()
 
         assertFalse(hasText(R.string.platform21_cluster_mode))
         assertFalse(hasText(R.string.adb_cluster_activity_mode))
         assertFalse(hasText(R.string.setup_cluster_route_conflict))
     }
 
-    @Test @org.junit.Ignore("CN behavior differs") fun diLink4KeepsBothSwitches() {
+    @Test fun diLink4KeepsBothSwitches() {
+        installBydCarSettings(activity)
         DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_4)
-        renderAdvanced()
+        renderNavigation()
 
         assertTrue(hasText(R.string.platform21_cluster_mode))
         assertTrue(hasText(R.string.adb_cluster_activity_mode))
         assertFalse(hasText(R.string.setup_cluster_route_conflict))
     }
 
-    private fun renderAdvanced() {
+    // #1327: a driver's DiLink 4 pick on another make of head unit does not bring BYD's routes back.
+    @Test fun otherHeadUnitsOfferNeitherSwitchEvenWithASavedOne() {
+        DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_4)
+        AirPlayPersistence.saveAdbClusterEnabled(activity, true)
+        renderNavigation()
+
+        assertFalse(hasText(R.string.platform21_cluster_mode))
+        assertFalse(hasText(R.string.adb_cluster_activity_mode))
+        assertFalse(hasText(R.string.adb_cluster_authorize))
+    }
+
+    private fun renderNavigation() {
         ReflectionHelpers.setField(activity, "page", "settings")
-        ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.ADVANCED)
+        ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.NAVIGATION)
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
         page = ReflectionHelpers.getField<ScrollView>(activity, "rootScroll").getChildAt(0) as LinearLayout
     }

@@ -23,8 +23,8 @@ import kotlin.system.exitProcess
  * saved hotspot configuration, never a new one; the opted-in "apconfig" subcommand is the one
  * exception, keeping the car's saved configuration and rewriting only DiPlay's passphrase (and a
  * 5 GHz request) on Android 11+ (see CarHotspotConfigWrite), and
- * prints only the protocol line. Android 7.0–10 call
- * IConnectivityManager; Android 11 moved tethering to TetheringManager.
+ * prints only the protocol line. Android 8.1–10 call
+ * IConnectivityManager; Android 11 moved tethering to TetheringManager. See [supported].
  */
 object CarHotspotStartMain {
     internal const val HEADER = "DIPLAY_HOTSPOT_START_V1"
@@ -37,6 +37,13 @@ object CarHotspotStartMain {
     private const val TETHERING_WIFI = 0
     private const val SHELL_PACKAGE = "com.android.shell"
     private const val NO_RESULT = Int.MIN_VALUE
+
+    /**
+     * Whether this Android version has the call that the start request uses: IConnectivityManager.startTethering
+     * with the caller package from 8.1, TetheringManager from 11. Android 7.x and 8.0 declare startTethering
+     * without the caller package, so the helper finds nothing to call there and answers "unsupported".
+     */
+    fun supported(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.O_MR1
 
     @JvmStatic fun main(args: Array<String>) {
         val apConfig = args.firstOrNull() == APCONFIG_COMMAND

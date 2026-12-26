@@ -19,8 +19,8 @@ android {
         applicationId = "com.shihab.diplay.cn"
         minSdk = 25
         targetSdk = 37
-        versionCode = 122
-        versionName = "0.2.22-cn.2"
+        versionCode = 123
+        versionName = "0.2.23-cn.1"
 
     }
 

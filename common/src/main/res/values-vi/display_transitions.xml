@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">Màn hình chờ và chuyển tiếp khi chia đôi màn hình (thử nghiệm)</string>
+    <string name="settings_display_transitions_description">Cho đến khi hình ảnh đầu tiên của CarPlay đến, hiện màn hình chờ của DiPlay trên hệ thống giải trí và cụm đồng hồ, tối đa 5 giây. Ghi nhớ tối đa ba kích thước cửa sổ chia đôi màn hình và che lần đổi cửa sổ bằng hình ảnh cuối trong tối đa 1,2 giây; sau đó CarPlay bỏ qua thao tác chạm cho đến lần chạm mới tiếp theo. Chưa được xác nhận trên xe nào: nếu hình ảnh hoặc thao tác chạm bất thường, hãy tắt tùy chọn này. Áp dụng ở lần kết nối tiếp theo.</string>
+</resources>

@@ -38,6 +38,32 @@ class UpdateReleaseLookupTest {
         assertTrue(release!!.apkUrl.contains("v0.2.17-cn.3"))
     }
 
+    @Test fun allFourChannelsHandleSuccessTimeoutAndMissingAssets() {
+        for (channel in 0..3) {
+            val sources = UpdateChannels.sources(channel)
+            val json = gitee("v0.2.23-cn.1").replace("gitee.com/oneeyear", "github.com/serein-morii")
+            val first = UpdateReleaseLookup.latest("0.2.22-cn.2", "test", channel) { url ->
+                assertEquals(sources.first().releasesUrl, url.toString())
+                FakeConnection(url, json)
+            }!!
+            assertTrue(first.apkUrl.startsWith(sources.first().assetPrefix + "https://github.com/"))
+            assertTrue(first.checksumsUrl.startsWith(sources.first().assetPrefix + "https://github.com/"))
+            val calls = mutableListOf<String>()
+            val last = UpdateReleaseLookup.latest("0.2.22-cn.2", "test", channel) { url ->
+                calls.add(url.toString())
+                if (calls.size == 1) throw java.net.SocketTimeoutException()
+                FakeConnection(url, if (calls.size == sources.size) json else "[]")
+            }
+            assertEquals(sources.map { it.releasesUrl }, calls)
+            assertEquals("v0.2.23-cn.1", last?.tagName)
+            assertTrue(last!!.apkUrl.startsWith("https://github.com/"))
+            val failure = runCatching {
+                UpdateReleaseLookup.latest("0.2.22-cn.2", "test", channel) { throw java.net.SocketTimeoutException() }
+            }
+            assertTrue(failure.exceptionOrNull() is java.net.SocketTimeoutException)
+        }
+    }
+
     private fun gitee(tag: String): String = """{
         "tag_name":"$tag",
         "assets":[

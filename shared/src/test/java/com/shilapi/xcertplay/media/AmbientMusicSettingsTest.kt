@@ -69,6 +69,14 @@ class AmbientMusicSettingsTest {
         assertFalse(AmbientMusicSettings.load(context).carRhythmFeed)
     }
 
+    @Test fun keepShortBeatsRoundTripsAndDefaultsOff() {
+        assertFalse(AmbientMusicSettings.load(context).keepShortBeats)
+        AmbientMusicSettings.save(context, AmbientMusicSettings.Values(keepShortBeats = true))
+        assertTrue(AmbientMusicSettings.load(context).keepShortBeats)
+        AmbientMusicSettings.save(context, AmbientMusicSettings.Values())
+        assertFalse(AmbientMusicSettings.load(context).keepShortBeats)
+    }
+
     @Test fun idleChoiceRoundTripsAndUnknownValuesFallBackToTheSteadyGlow() {
         AmbientMusicSettings.save(context, AmbientMusicSettings.Values(idle = AmbientIdleBehavior.CAR))
         assertEquals(AmbientIdleBehavior.CAR, AmbientMusicSettings.load(context).idle)

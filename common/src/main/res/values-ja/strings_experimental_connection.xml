@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">接続（実験的機能）</string>
+    <string name="settings_wireless_offer_all_addresses">iPhoneにIPv4とIPv6の両方のアドレスを送信（実験的機能）</string>
+    <string name="settings_wireless_offer_all_addresses_description">ワイヤレスCarPlayは通常、この車載端末のアドレスをIPv4かIPv6のどちらか1つだけiPhoneに伝え、接続に失敗すると次はもう一方に切り替えます。オンにすると、DiPlayが待ち受けているすべてのアドレスを一度に送信します。実車ではまだ確認されていません。ワイヤレスCarPlayが接続できなくなった場合はオフにしてください。次回の接続から反映されます。</string>
+    <string name="settings_limit_control_connections">DiPlayへの接続数を制限（実験的機能）</string>
+    <string name="settings_limit_control_connections_description">同じネットワーク上の別のデバイスが、使われない接続をDiPlayに多数開き、iPhoneが接続できなくなることがあります。オンにすると、1台のデバイスが保持できる接続数を制限し、30秒以内にペアリングを完了しない接続を閉じます。USB接続ではまだテストされていません。CarPlayが接続できなくなった場合は、オフにしてください。次回の接続から反映されます。</string>
+</resources>

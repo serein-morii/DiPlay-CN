@@ -89,9 +89,9 @@ class BydCallPopupLifecycleTest {
 
     @Test fun inSessionPopupSettingCancelsOrSavesWithoutChangingNegotiatedSettings() {
         ReflectionHelpers.setField(activity, "hideBydCallPopup", false)
-        val before = ReflectionHelpers.callInstanceMethod<Int>(activity, "menuSettingsSignature")
+        val before = ReflectionHelpers.callInstanceMethod<List<Any?>>(activity, "menuSettingsSignature")
         ReflectionHelpers.setField(activity, "hideBydCallPopup", true)
-        assertEquals(before, ReflectionHelpers.callInstanceMethod<Int>(activity, "menuSettingsSignature"))
+        assertEquals(before, ReflectionHelpers.callInstanceMethod<List<Any?>>(activity, "menuSettingsSignature"))
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "loadConnectionSettings")
         assertTrue(ReflectionHelpers.getField<Boolean>(activity, "hideBydCallPopup"))
         ReflectionHelpers.setField(activity, "hideBydCallPopup", false)

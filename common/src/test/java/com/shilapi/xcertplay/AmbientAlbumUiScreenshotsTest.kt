@@ -1,6 +1,7 @@
 package com.shilapi.xcertplay
 
 import android.app.AlertDialog
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -9,6 +10,8 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import com.shilapi.xcertplay.host.R
@@ -37,6 +40,49 @@ import org.robolectric.util.ReflectionHelpers
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AmbientAlbumUiScreenshotsTest {
     private var previousFontScale = 1f
+
+    @Test
+    fun lightingCardHasAnIconAtCompactFullAndRtlWidths() {
+        for ((name, widthDp, language) in listOf(
+            Triple("card-compact", 320, "zh-rTW"),
+            Triple("card-full", 960, "zh-rTW"),
+            Triple("card-arabic", 320, "ar"),
+        )) {
+            RuntimeEnvironment.setQualifiers("$language-w${widthDp}dp-h960dp-xhdpi")
+            val app = RuntimeEnvironment.getApplication()
+            app.resources.updateConfiguration(Configuration(app.resources.configuration).apply {
+                fontScale = 1.5f
+            }, app.resources.displayMetrics)
+            val activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()
+            activity.applicationInfo.flags = activity.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
+            activity.setTheme(android.R.style.Theme_Material_NoActionBar)
+            ReflectionHelpers.setField(activity, "page", "settings")
+            try {
+                val sections = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutDirection = activity.resources.configuration.layoutDirection
+                }
+                DiPlayActivity::class.java.getDeclaredMethod("renderSections", LinearLayout::class.java, Set::class.java)
+                    .apply { isAccessible = true }
+                    .invoke(activity, sections, setOf(SettingsSection.AMBIENT_LIGHTING))
+                assertTrue("Lighting card must have a vector icon", descendants(sections)
+                    .filterIsInstance<ImageView>().any { it.drawable != null })
+                val width = (widthDp * activity.resources.displayMetrics.density).roundToInt()
+                sections.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                sections.layout(0, 0, width, sections.measuredHeight)
+                val bitmap = Bitmap.createBitmap(width, sections.height, Bitmap.Config.ARGB_8888)
+                try {
+                    sections.draw(Canvas(bitmap))
+                    val output = reportDirectory().resolve("$name.png")
+                    Files.createDirectories(output.parent)
+                    Files.newOutputStream(output).use {
+                        assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                    }
+                } finally { bitmap.recycle() }
+            } finally { activity.finish() }
+        }
+    }
 
     @Before
     fun rememberConfiguration() {
@@ -96,9 +142,10 @@ class AmbientAlbumUiScreenshotsTest {
         for ((widthDp, fontScale, name) in listOf(
             Triple(600, 1.3f, "compact-600dp-font-1.3"),
             Triple(1280, 1.5f, "full-1280dp-font-1.5"),
+            Triple(600, 1.5f, "ar-rtl-600dp-font-1.5"),
         )) {
             for (atBottom in listOf(false, true)) {
-                val opened = openDialog(widthDp, fontScale)
+                val opened = openDialog(widthDp, fontScale, if (name.startsWith("ar-")) "ar" else "zh-rCN")
                 try {
                     val decor = opened.second.window!!.decorView
                     layout(decor, RuntimeEnvironment.getApplication().resources.displayMetrics.density, widthDp)
@@ -117,8 +164,8 @@ class AmbientAlbumUiScreenshotsTest {
         }
     }
 
-    private fun openDialog(widthDp: Int, fontScale: Float): Pair<DiPlayActivity, AlertDialog> {
-        RuntimeEnvironment.setQualifiers("en-w${widthDp}dp-h960dp-mdpi")
+    private fun openDialog(widthDp: Int, fontScale: Float, locale: String = "en"): Pair<DiPlayActivity, AlertDialog> {
+        RuntimeEnvironment.setQualifiers("$locale-w${widthDp}dp-h960dp-mdpi")
         val app = RuntimeEnvironment.getApplication()
         app.resources.updateConfiguration(
             Configuration(app.resources.configuration).apply {
@@ -130,10 +177,13 @@ class AmbientAlbumUiScreenshotsTest {
         )
         val activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()
         activity.setTheme(android.R.style.Theme_Material_NoActionBar)
+        activity.applicationInfo.flags = activity.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
         activity.ambientSupportCheck = { CompletableFuture.completedFuture(false) }
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "showAmbientConfiguration")
         shadowOf(Looper.getMainLooper()).idle()
-        return activity to ShadowAlertDialog.getLatestAlertDialog()
+        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        dialog.window!!.decorView.layoutDirection = app.resources.configuration.layoutDirection
+        return activity to dialog
     }
 
     private fun layout(decor: View, density: Float, widthDp: Int) {

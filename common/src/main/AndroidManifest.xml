@@ -26,6 +26,8 @@
         <package android:name="com.byd.avm" />
         <!-- The side-view feature watches for the factory 360 surface taking the screen. -->
         <package android:name="com.byd.avc" />
+        <!-- Opt-in (#1450): Android's own Bluetooth player, asked to take audio focus back. -->
+        <package android:name="com.android.bluetooth" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="content" android:mimeType="application/vnd.android.package-archive" />
@@ -62,9 +64,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_apk_paths" />
         </provider>
+        <!-- allowEmbedded: a launcher card (Dudu, DiYou) is a private display that the launcher owns. Android opens
+             another app's screen on it only when that screen allows embedding; otherwise it moves the whole task back
+             to the main display (#463). DiPlayActivity, SameTaskCarPlayHostActivity and CarPlayVideoActivity open
+             in DiPlay's own task, so each of them allows it. CarPlayHostActivity, in its own task, does not. -->
         <activity android:name="com.shilapi.xcertplay.DiPlayActivity"
             android:exported="true" android:launchMode="singleTop"
             android:resizeableActivity="true"
+            android:allowEmbedded="true"
             android:configChanges="density|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:theme="@style/Theme.Xcertplay">
             <intent-filter>
@@ -101,6 +108,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
+            android:allowEmbedded="true"
             android:screenOrientation="fullSensor"
             android:theme="@style/Theme.Xcertplay"
             android:windowSoftInputMode="adjustResize" />
@@ -122,6 +130,7 @@
             android:name="com.shilapi.xcertplay.CarPlayVideoActivity"
             android:configChanges="density|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
             android:exported="false"
+            android:allowEmbedded="true"
             android:theme="@style/Theme.Xcertplay" />
 
         <activity

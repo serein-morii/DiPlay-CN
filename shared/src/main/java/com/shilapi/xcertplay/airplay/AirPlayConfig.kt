@@ -112,8 +112,39 @@ data class AirPlayConfig(
      * restricted the same way, because the iPhone picks one format for both directions.
      */
     val callAtCallRate: Boolean = false,
-)
+    /**
+     * Declares Fast Forward and Rewind in the media HID device, so a steering-wheel long press can seek
+     * ([CarPlayMediaButton.FAST_FORWARD], [CarPlayMediaButton.REWIND]). Off, the media descriptor is the one
+     * every earlier version sent. Experimental: whether the iPhone seeks on these usages is untested (#1190).
+     */
+    val mediaSeekKeys: Boolean = false,
+    /**
+     * Declare uiAppearanceMode, uiAppearanceSetting, mapAppearanceMode and mapAppearanceSetting (all 0, automatic)
+     * on every display in /info. A 2023 Tang (platform 21) needed them to follow the head unit's day/night theme
+     * (#346). While they were declared, CarPlay on a 2024 Yuan Plus (iOS 18) did not follow setNightMode, and on a
+     * Harman head unit (iOS 26) only the map followed it (#1159, #1021). On by default since 0.2.16; off, the
+     * display entries carry no appearance fields, as in 0.2.15.
+     */
+    val declareAutomaticAppearance: Boolean = true,
+    /**
+     * Bound the control connections the listener keeps and close one that has not passed pair-verify in time
+     * (see [com.shilapi.xcertplay.network.AirPlayConnectionLimits]). Experimental and off by default: it has
+     * not run on a car over USB yet, and over Wi-Fi only together with other changes. Off, the listener takes every connection and keeps it
+     * until the peer or the session closes it, as every earlier version did.
+     */
+    val limitControlConnections: Boolean = false,
+) {
+    val usesCarBluetoothForMusic: Boolean get() = disableAudioOutput || mediaOverBluetooth
+}
 
 /** The offer, SETUP and controls must all honor the user's audio-output setting. */
 internal val AirPlayConfig.bufferedAudioOutputEnabled: Boolean
-    get() = mainBufferedAudio && !disableAudioOutput && !mediaOverBluetooth
+    get() = mainBufferedAudio && !usesCarBluetoothForMusic
+
+/**
+ * The offer for one session's transport. Calls at the call's own rate apply to wired sessions only: over
+ * Wi-Fi the PCM-only call offer made the iPhone keep all CarPlay audio, music and prompts included, on
+ * itself, and with the usual offer it opened the music stream at once (docs/BYD_NAVIGATION.md).
+ */
+fun AirPlayConfig.forTransport(wireless: Boolean): AirPlayConfig =
+    if (wireless && callAtCallRate) copy(callAtCallRate = false) else this

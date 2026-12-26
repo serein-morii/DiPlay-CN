@@ -19,5 +19,9 @@
     <string name="carplay_night_schedule_same_time">Start and end times must differ.</string>
     <string name="carplay_night_hint">Save and return to CarPlay to apply.</string>
     <string name="carplay_night_ambient_hint">Uses the threshold and delay below. Without a light sensor, it follows Android.</string>
+    <string name="settings_ambient_sensor_unavailable">Light sensor: unavailable. This head unit does not offer a light sensor to apps. Choose “%1$s” or “%2$s” instead.</string>
+    <string name="settings_ambient_sensor_waiting">Light sensor: available, waiting for readings</string>
+    <string name="settings_ambient_sensor_silent">Light sensor: available, but it sends no readings. Choose “%1$s” or “%2$s” instead.</string>
+    <string name="settings_ambient_sensor_reading">Light sensor: available, current %1$d lux</string>
     <string name="carplay_night_time_note">When appearance is set to Automatic in CarPlay settings, CarPlay also considers the iPhone time. Even if you select Always day, CarPlay may still appear dark at night.</string>
 </resources>

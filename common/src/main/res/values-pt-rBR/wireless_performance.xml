@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_performance">Dicas de desempenho sem fio (experimental)</string>
+    <string name="settings_wireless_performance_description">Pede Wi-Fi de alto desempenho e, no Android 10 ou mais recente, baixa latência, só durante o CarPlay sem fio. Pode aumentar o consumo de energia; a central pode ignorar esses pedidos. Desligado por padrão. Vale na próxima conexão.</string>
+</resources>

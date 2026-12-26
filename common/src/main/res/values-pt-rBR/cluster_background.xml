@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cluster_background_motion">Fundo em movimento</string>
+    <string name="settings_cluster_background_motion_description">Desligado por padrão. Ativa um movimento lento do fundo enquanto a música toca. As trocas de música continuam com transição suave mesmo com isto desligado.</string>
+</resources>

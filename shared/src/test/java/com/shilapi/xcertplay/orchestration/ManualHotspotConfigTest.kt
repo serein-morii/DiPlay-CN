@@ -44,6 +44,13 @@ class ManualHotspotConfigTest {
         assertEquals("Car Wi-Fi", config.manualHotspotSsid)
     }
 
+    @Test
+    fun wirelessSessionOffersOneAddressFamilyUnlessTheDriverOptedIn() {
+        val config = config(CarPlayTransport.WIRELESS, ssid = "Car Wi-Fi", passphrase = "12345678")
+
+        assertFalse(config.offerAllWirelessAddresses)
+    }
+
     private fun config(
         transport: CarPlayTransport,
         ssid: String?,

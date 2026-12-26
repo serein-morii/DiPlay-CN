@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Human names describe the OEM previews, not calibrated lamp colors. -->
+    <string-array name="settings_ambient_color_names">
+        <item>Orchidée</item>
+        <item>Violet</item>
+        <item>Bleu profond</item>
+        <item>Bleu océan</item>
+        <item>Bleu ciel</item>
+        <item>Azur</item>
+        <item>Turquoise</item>
+        <item>Cyan</item>
+        <item>Aqua</item>
+        <item>Aqua pâle</item>
+        <item>Menthe</item>
+        <item>Sauge</item>
+        <item>Jade</item>
+        <item>Vert</item>
+        <item>Vert feuille</item>
+        <item>Citron vert</item>
+        <item>Crème</item>
+        <item>Sable</item>
+        <item>Kaki</item>
+        <item>Citron</item>
+        <item>Or</item>
+        <item>Moutarde</item>
+        <item>Ambre</item>
+        <item>Pêche</item>
+        <item>Corail</item>
+        <item>Cramoisi</item>
+        <item>Rose</item>
+        <item>Rose poudré</item>
+        <item>Blanc</item>
+        <item>Blanc froid</item>
+        <item>Bleu glacier</item>
+    </string-array>
+</resources>

@@ -10,6 +10,8 @@ internal data class UpdateRelease(
     val apkName: String,
     val apkUrl: String,
     val checksumsUrl: String,
+    /** A short plain-text summary from [UpdateReleaseNotes], never the release's whole Markdown body. */
+    val releaseNotes: String = "",
 )
 
 internal object UpdateCatalog {
@@ -35,6 +37,7 @@ internal object UpdateCatalog {
             val assets = release.optJSONArray("assets") ?: continue
             val tag = release.optString("tag_name")
             if (!Regex("^v\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?-cn\\.\\d+$").matches(tag)) continue
+            if (UpdateVersion.parse(tag) == null) continue
             val expectedApkName = "DiPlay-cn-$tag.apk"
             var apkName = ""
             var apkUrl = ""
@@ -54,7 +57,11 @@ internal object UpdateCatalog {
             }
             val checksumsUrl = checksumsByName["$apkName.sha256"] ?: legacyChecksumsUrl
             if (apkUrl.isEmpty() || checksumsUrl.isEmpty()) continue
-            return UpdateRelease(tag, apkName, apkUrl, checksumsUrl)
+            val tagName = release.optString("tag_name")
+            if (tagName.isBlank()) continue
+            // A release without a description has a JSON null body, which optString would turn into "null".
+            val body = if (release.isNull("body")) "" else release.optString("body")
+            return UpdateRelease(tagName, apkName, apkUrl, checksumsUrl, UpdateReleaseNotes.summary(body))
         }
         return null
     }

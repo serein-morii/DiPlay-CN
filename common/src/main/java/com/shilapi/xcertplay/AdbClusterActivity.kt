@@ -18,7 +18,9 @@ import java.lang.ref.WeakReference
 
 /** A separate task for stream 111. Routing is control traffic; video stays in the app process. */
 class AdbClusterActivity : Activity() {
-    private var waiting: TextView? = null
+    // A black page until the stream starts, or with the opt-in display transitions (Advanced → Display)
+    // the bounded waiting artwork that yields to the first presented frame.
+    private var waiting: View? = null
     private var surface: Surface? = null
     private var videoTexture: ClusterVideoTexture? = null
     private var turnCard: ClusterTurnCardView? = null
@@ -43,7 +45,12 @@ class AdbClusterActivity : Activity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         val root = FrameLayout(this).apply { setBackgroundColor(Color.TRANSPARENT) }
-        val video = ClusterVideoTexture(this, onPresented = { ClusterActivityOutput.presented(this) }) { next ->
+        // 只有当前流已有有效首帧时才解除仪表等待。
+        val video = ClusterVideoTexture(this, onPresented = {
+            if (ClusterActivityOutput.streamActive && ClusterActivityOutput.firstFrameReady)
+                (waiting as? ProjectionWaitingView)?.presented()
+            ClusterActivityOutput.presented(this)
+        }) { next ->
             surface?.let { ClusterActivityOutput.detach(this, it) }
             surface = next
             if (next != null && ClusterActivityOutput.activity.get() === this)
@@ -66,7 +73,9 @@ class AdbClusterActivity : Activity() {
                 }
             }
         }
-        waiting = TextView(this).apply {
+        waiting = if (DisplayTransitionSettings.enabled(this)) {
+            ProjectionWaitingView(this).apply { waitForFrame(hideAtDeadline = false) }
+        } else TextView(this).apply {
             setBackgroundColor(Color.BLACK)
             setTextColor(Color.WHITE)
             textSize = 22f
@@ -84,7 +93,7 @@ class AdbClusterActivity : Activity() {
             dimOutside = false
         }
         root.addView(safeAreaPreview, FrameLayout.LayoutParams(-1, -1))
-        setContentView(root)
+        setContentView(ClusterDashboardView(this, root, onPlayerShown = { ClusterActivityOutput.presented(this) }, legacyBounds = legacy))
         root.post {
             val attached = root.display?.displayId ?: -1
             if (attached > 0 && !legacy) confirmDisplay(token, attached)
@@ -97,8 +106,16 @@ class AdbClusterActivity : Activity() {
     }
 
     internal fun updateStream() {
-        waiting?.visibility = if (ClusterActivityOutput.streamActive) View.GONE else View.VISIBLE
-        waiting?.text = ""
+        val waiting = waiting
+        if (waiting is ProjectionWaitingView) {
+            // 以首帧而非流公告解除等待，断线保留静态页。
+            // A stream announcement precedes actual pixels. Wait for TextureView presentation.
+            if (!ClusterActivityOutput.streamActive) waiting.waitForFrame(hideAtDeadline = false)
+            else if (waiting.visibility == View.VISIBLE) waiting.waitForFrame()
+        } else {
+            waiting?.visibility = if (ClusterActivityOutput.streamActive) View.GONE else View.VISIBLE
+            (waiting as? TextView)?.text = ""
+        }
         updateTurnCard()
         refreshCameraExperiment()
     }
@@ -128,6 +145,8 @@ class AdbClusterActivity : Activity() {
         }
         routeStatus = getString(R.string.adb_cluster_routed)
         surface?.let { ClusterActivityOutput.attach(this, it) }
+        if (com.shilapi.xcertplay.airplay.ClusterPlayerSettings.enabled(this))
+            window.decorView.post { ClusterActivityOutput.presented(this) }
         updateStream()
     }
 
@@ -193,7 +212,9 @@ internal object ClusterActivityOutput {
     /** Texture updates confirm an output frame, rather than only a successful shell reply. */
     fun presented(window: AdbClusterActivity) {
         if (legacyPresented || activity.get() !== window || !AirPlayPersistence.loadLegacyClusterEnabled(window) ||
-            !streamActive || surfaceOwner !== window || surface?.isValid != true || !hasConfirmedRoute()) return
+            !hasConfirmedRoute()) return
+        val player = com.shilapi.xcertplay.airplay.ClusterPlayerSettings.enabled(window)
+        if (!player && (!streamActive || surfaceOwner !== window || surface?.isValid != true)) return
         legacyPresented = true
         main.removeCallbacks(retryTick)
     }
@@ -235,6 +256,9 @@ internal object ClusterActivityOutput {
     }
     private var onSurface: ((Surface?) -> Unit)? = null
     var streamActive = false
+        private set
+    // 按流重置实际首帧就绪状态。
+    var firstFrameReady = false
         private set
 
     var guidance: com.shilapi.xcertplay.hud.ClusterTurnGuidance? = null
@@ -364,13 +388,20 @@ internal object ClusterActivityOutput {
         onSurface?.invoke(null)
     }
 
+    // The cluster decoder rendered this stream's first frame: the waiting artwork may hide at the next presented frame.
+    fun frameRendered() { if (streamActive) firstFrameReady = true }
+
     fun setStreamActive(active: Boolean) {
+        if (streamActive != active) firstFrameReady = false
         streamActive = active
         activity.get()?.updateStream()
     }
 
     /** Settings may change while the projection host is paused. Stop its old lease immediately. */
-    fun stopForSettings() { closeRoute() }
+    fun stopForSettings() {
+        AdbClusterRouter.forgetMissingTarget()
+        closeRoute()
+    }
 
     fun stop(owner: Any) {
         if (hostOwner !== owner) return

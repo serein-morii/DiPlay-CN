@@ -27,6 +27,13 @@ internal object AmbientMusicActivityPolicy {
     /** Track changes and short pauses keep the lamps; the car's lighting returns only after this much silence. */
     const val RESTORE_AFTER_MILLIS = 15_000L
 
+    /**
+     * Whether a short beat between two lamp writes is held for the next write. Off by default: it changes what
+     * the lamps show (more of the beats reach them), and it has not been checked on a car yet.
+     */
+    fun keepsShortBeats(target: AmbientMusicTarget, keepShortBeats: Boolean): Boolean =
+        keepShortBeats && target == AmbientMusicTarget.FOLLOW_PLAYBACK
+
     /** Guidance routed onto the automotive media bus must not replace the music lamp owner. */
     fun acceptsAudio(audioType: String, payloadType: Int): Boolean =
         AudioChannelMapper.map(audioType, payloadType, AudioChannelMappingMode.MOBILE_COMPATIBLE).channel == AudioChannel.MEDIA

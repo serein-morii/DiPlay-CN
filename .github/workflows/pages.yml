@@ -14,11 +14,14 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  # Build and deploy run as separate jobs (the layout in the deploy-pages
+  # README). Deploying in the same job as the upload sometimes ran before the
+  # new artifact was listed ("Found 0 artifact(s)"), and re-running that job
+  # uploaded a second github-pages artifact, which deploy-pages also rejects.
+  # Starting a second job gives the artifact time to be listed, and
+  # "Re-run failed jobs" now repeats only the deploy, against the one artifact.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/build_site.py
@@ -29,5 +32,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deployment

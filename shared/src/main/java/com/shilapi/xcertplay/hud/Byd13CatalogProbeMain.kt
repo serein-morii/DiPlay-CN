@@ -4,19 +4,14 @@ import java.lang.reflect.Modifier
 
 /**
  * One-shot entry point launched under the head unit's shell uid with `app_process`. It reflects
- * only the six read fields DiPlay needs and their device ids, then exits. It performs no Binder
- * writes and does not register a persistent service.
+ * only the six read fields DiPlay needs and their device ids (with [PANEL_ARG], also the side
+ * panel's read fields), then exits. It performs no Binder writes and does not register a
+ * persistent service.
  */
 object Byd13CatalogProbeMain {
     @JvmStatic
     fun main(args: Array<String>) {
-        val wanted = buildSet {
-            for (field in BydVehicleField.entries) {
-                add(field.symbol)
-                addAll(field.symbolAliases)
-                add("BYDAutoConstants.BYDAUTO_DEVICE_${field.deviceName}")
-            }
-        }
+        val wanted = wantedSymbols(panel = PANEL_ARG in args)
         println(HEADER)
         for (rootName in ROOTS) {
             val root = runCatching { Class.forName(rootName) }.getOrNull() ?: continue
@@ -43,6 +38,23 @@ object Byd13CatalogProbeMain {
         return lines + nested
     }
 
+    /** The symbols and device names to print; the vehicle-data probe's output is unchanged without [panel]. */
+    internal fun wantedSymbols(panel: Boolean): Set<String> = buildSet {
+        for (field in BydVehicleField.entries) {
+            add(field.symbol)
+            addAll(field.symbolAliases)
+            add("BYDAutoConstants.BYDAUTO_DEVICE_${field.deviceName}")
+        }
+        // Side-panel signals are remapped with the same firmware catalog so the DiLink 5 constants
+        // below line up with this car's numbers; a null symbol simply has no catalog address.
+        if (panel) for (field in BydPanelFields.all) {
+            field.symbol?.let { add(it) }
+            add("BYDAutoConstants.BYDAUTO_DEVICE_${field.deviceName}")
+        }
+    }
+
+    /** Asks for the side panel's symbols too; only the side panel's reader passes it. */
+    const val PANEL_ARG = "--panel"
     const val HEADER = "DIPLAY_BYD13_CATALOG_V1"
     private val ROOTS = listOf(
         "android.hardware.bydauto.BYDAutoFeatureIds",

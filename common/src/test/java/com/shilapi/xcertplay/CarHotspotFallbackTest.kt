@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay
 
+import android.content.Context
 import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
 import com.shilapi.xcertplay.airplay.AirPlayConfig
@@ -33,6 +34,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowContextImpl
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], manifest = Config.NONE, shadows = [CarHotspotFallbackTest.ApState::class,
@@ -90,6 +93,35 @@ class CarHotspotFallbackTest {
             assertEquals(WirelessHotspotBackend.EXISTING_WIFI, start(it).backend)
         }
         assertEquals(0, ManualAttachment.starts)
+    }
+
+    // #294: an Android with no Wi-Fi service. The saved hotspot is the car's, so the controller must reach it;
+    // the shadow replaces only start(), so the manager is still built by its real constructor.
+    @Test fun aMissingWifiServiceDoesNotStopTheSavedCarHotspot() {
+        removeWifiService()
+        assertNull(CarHotspotStatus.isEnabled(app))
+        for (optIn in listOf(false, true)) {
+            CarHotspotSettings.setEnabled(app, optIn)
+            controller().use { assertEquals(WirelessHotspotBackend.MANUAL_HOTSPOT, start(it).backend) }
+        }
+        assertEquals(2, ManualAttachment.starts)
+    }
+
+    // The modes that do need the service keep the message that names it.
+    @Test fun theModesThatNeedTheWifiServiceStillNameIt() {
+        removeWifiService()
+        for (mode in listOf(WirelessHotspotMode.EXISTING_WIFI, WirelessHotspotMode.LOCAL_ONLY_HOTSPOT)) {
+            controller(mode).use { controller ->
+                val error = assertThrows(mode.name, IllegalStateException::class.java) { start(controller) }
+                assertEquals(mode.name, "WifiManager is unavailable", error.message)
+            }
+        }
+        assertEquals(0, ManualAttachment.starts)
+    }
+
+    private fun removeWifiService() {
+        Shadow.extract<ShadowContextImpl>(app.baseContext).removeSystemService(Context.WIFI_SERVICE)
+        assertNull(app.getSystemService(WifiManager::class.java))
     }
 
     private fun assertStartupFailure(message: String, generation: Int = 0) {

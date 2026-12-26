@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">Écran d’attente et transition en écran partagé (expérimental)</string>
+    <string name="settings_display_transitions_description">Jusqu’à la première image de CarPlay, affiche un écran d’attente DiPlay sur l’autoradio et sur le combiné, pendant 5 secondes au plus. Retient jusqu’à trois tailles de fenêtre en écran partagé et couvre un changement de fenêtre avec la dernière image pendant 1,2 seconde au plus ; CarPlay ignore ensuite les touchers jusqu’au prochain nouveau toucher. Ce n’est encore confirmé sur aucune voiture : si l’image ou le toucher se comporte mal, désactivez cette option. S’applique à la prochaine connexion.</string>
+</resources>

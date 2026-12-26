@@ -20,7 +20,7 @@ class MicrophoneStartTest {
 
         assertEquals(true, started)
         assertEquals(1, starts.get())
-        gate.onDownlink()
+        gate.onDownlink { startNow -> startNow() }
         assertEquals(1, starts.get())
     }
 
@@ -31,8 +31,8 @@ class MicrophoneStartTest {
             startNow()
         }
 
-        gate.onDownlink()
-        gate.onDownlink()
+        gate.onDownlink { startNow -> startNow() }
+        gate.onDownlink { startNow -> startNow() }
         drain()
 
         assertEquals(1, starts.get())
@@ -41,6 +41,14 @@ class MicrophoneStartTest {
 
     @Test fun aStreamTornDownBeforeTheDelayNeverStartsLate() {
         gate.scheduleSilentStart(scheduler, 0) { /* TEARDOWN already removed the stream's microphone. */ }
+        drain()
+
+        assertEquals(0, starts.get())
+    }
+
+    @Test fun aFirstPacketHandledAfterTheTeardownNeverStartsTheMicrophone() {
+        gate.onDownlink { /* TEARDOWN already removed the stream's microphone. */ }
+        gate.scheduleSilentStart(scheduler, 0) { startNow -> startNow() }
         drain()
 
         assertEquals(0, starts.get())

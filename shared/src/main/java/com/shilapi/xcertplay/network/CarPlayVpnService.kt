@@ -15,6 +15,7 @@ import com.shilapi.xcertplay.airplay.AirPlayIdentity
 import com.shilapi.xcertplay.airplay.AirPlayMediaHandler
 import com.shilapi.xcertplay.airplay.AirPlaySession
 import com.shilapi.xcertplay.airplay.AirPlaySessionListener
+import com.shilapi.xcertplay.airplay.ControlBodyBudget
 import com.shilapi.xcertplay.airplay.PairingStore
 import com.shilapi.xcertplay.mfi.MfiAuthenticator
 import com.shilapi.xcertplay.transport.NcmUsbBridge
@@ -24,8 +25,14 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketException
 import java.util.Collections
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Hosts the AirPlay TCP listener for both NCM/VPN and local-only Wi-Fi transports.
@@ -54,12 +61,21 @@ class CarPlayVpnService : VpnService() {
         val media: AirPlayMediaHandler,
         val additionalAddresses: List<InetAddress> = emptyList(),
         val listenerIdentity: AirPlayListenerIdentity? = null,
+        val servedAddresses: List<InetAddress> = emptyList(),
     )
 
     private val binder = LocalBinder()
     private val active = AtomicBoolean(false)
+    private val connectionLimits = AirPlayConnectionLimits()
+    private val prePairWatchdog = ScheduledThreadPoolExecutor(1) { task ->
+        Thread(task, "airplay-pre-pair-watchdog").apply { isDaemon = true }
+    }.apply { removeOnCancelPolicy = true }
+    private val limitEvents = AtomicInteger()
+    internal var controlBodyBudget = ControlBodyBudget.shared
     private val sessionsLock = Any()
     private val sessions = mutableSetOf<AirPlaySession>()
+    /** The open sessions whose end the app is told about: all but the head unit's own connections to a wireless listener. */
+    private val reportedSessions = mutableSetOf<AirPlaySession>()
     @Volatile private var attachment: AirPlayAttachment? = null
     private var serverSocket: ServerSocket? = null
     private var additionalServers: List<ServerSocket> = emptyList()
@@ -111,7 +127,7 @@ class CarPlayVpnService : VpnService() {
                 ?: throw IOException("VpnService.establish returned null")
             tun = tunFd
 
-            val ipv6Bridge = Ipv6NcmBridge(ncm, tunFd, hostMac) { error ->
+            val ipv6Bridge = Ipv6NcmBridge(ncm, tunFd, hostMac, address.address) { error ->
                 onTransportError(generation, listener, error)
             }
             ipv6Bridge.start()
@@ -181,8 +197,15 @@ class CarPlayVpnService : VpnService() {
     /** Port the AirPlay listener actually bound, which may differ from the configured port. */
     fun boundPort(): Int? = attachment?.config?.port
 
+    /**
+     * The requested addresses that have a listener, in request order. An address the kernel
+     * refused is missing, and the caller must not publish it.
+     */
+    fun servedAddresses(): List<InetAddress> = attachment?.servedAddresses.orEmpty()
+
     override fun onDestroy() {
         detach()
+        prePairWatchdog.shutdownNow()
         super.onDestroy()
     }
 
@@ -219,18 +242,31 @@ class CarPlayVpnService : VpnService() {
         generation: Int,
         replacement: AirPlayAttachment,
     ) {
-        val servers = if (replacement.additionalAddresses.isEmpty()) {
-            listOf(AirPlayPortSelector.bind(replacement.address, replacement.config.port) { busy, bound ->
-                Log.w(TAG, "AirPlay port $busy is in use; listening on $bound instead")
-            })
+        limitEvents.set(0)
+        val listeners = if (replacement.additionalAddresses.isEmpty()) {
+            AirPlayPortSelector.BoundListeners(
+                listOf(AirPlayPortSelector.bind(replacement.address, replacement.config.port) { busy, bound ->
+                    Log.w(TAG, "AirPlay port $busy is in use; listening on $bound instead")
+                }),
+                listOf(replacement.address),
+                emptyList(),
+            )
         } else {
             AirPlayPortSelector.bindAll(listOf(replacement.address) + replacement.additionalAddresses,
                 replacement.config.port) { busy, bound ->
                 Log.w(TAG, "AirPlay port $busy is in use; listening on $bound instead")
             }
         }
+        listeners.dropped.forEach { failure ->
+            Log.w(TAG, "AirPlay listener not served: ${failure.message}")
+            runCatching { replacement.listener.onDebugLog("airplay listener dropped ${failure.message}") }
+        }
+        val servers = listeners.servers
         val server = servers.first()
-        attachment = replacement.copy(config = replacement.config.copy(port = server.localPort))
+        attachment = replacement.copy(
+            config = replacement.config.copy(port = server.localPort),
+            servedAddresses = listeners.addresses,
+        )
         serverSocket = server
         additionalServers = servers.drop(1)
         servers.forEach { bound ->
@@ -254,63 +290,7 @@ class CarPlayVpnService : VpnService() {
         try {
             while (active.get()) {
                 val socket: Socket = server.accept()
-                val acceptedAtNanos = System.nanoTime()
-                Log.i(TAG, "airplay connection accepted from ${socket.remoteSocketAddress}")
-                socket.tcpNoDelay = true
-                socket.keepAlive = true
-                socket.setSoLinger(true, 0)
-                val session = synchronized(this) {
-                    if (!active.get() || generation != attachGeneration ||
-                        (serverSocket !== server && additionalServers.none { it === server })) {
-                        socket.close()
-                        return
-                    }
-                    val current = attachment
-                    if (current == null) {
-                        socket.close()
-                        return
-                    }
-                    val internalPeer = isInternalAirPlayPeer(socket.inetAddress, socket.localAddress)
-                    current.listenerIdentity?.let { owner ->
-                        current.listener.onTcpAccepted(AirPlayTcpAccepted(
-                            owner, internalPeer, acceptedAtNanos,
-                        ))
-                    }
-                    runCatching { current.listener.onDebugLog(
-                        "airplay TCP accepted family=${if (socket.inetAddress is Inet6Address) "IPv6" else "IPv4"}",
-                    ) }
-                    AirPlaySession(
-                        socket = socket,
-                        config = current.config,
-                        identity = current.identity,
-                        pairings = current.pairings,
-                        mfi = current.mfi,
-                        listener = object : AirPlaySessionListener by current.listener {
-                            override fun onSessionActive(session: AirPlaySession) {
-                                if (current.listenerIdentity == null || !internalPeer) current.listener.onSessionActive(session)
-                            }
-
-                            override fun onRemoteControlMessage(
-                                session: AirPlaySession,
-                                streamId: Long,
-                                message: Map<String, Any?>,
-                            ) {
-                                current.listener.onRemoteControlMessage(session, streamId, message)
-                            }
-
-                            override fun onVideoPlaybackUiRequested(session: AirPlaySession) {
-                                current.listener.onVideoPlaybackUiRequested(session)
-                            }
-
-                            override fun onSessionEnded(session: AirPlaySession) {
-                                removeSession(session)
-                                if (current.listenerIdentity == null || !internalPeer) current.listener.onSessionEnded(session)
-                            }
-                        },
-                        media = current.media,
-                    ).also(::addSession)
-                }
-                session.start()
+                if (!handleAccepted(generation, server, socket, System.nanoTime())) return
             }
         } catch (error: IOException) {
             if (active.get()) {
@@ -319,13 +299,183 @@ class CarPlayVpnService : VpnService() {
         }
     }
 
-    private fun addSession(session: AirPlaySession) {
-        synchronized(sessionsLock) { sessions.add(session) }
+    /** Returns false when the listener is stale and the accept loop must stop. */
+    internal fun handleAccepted(
+        generation: Int,
+        server: ServerSocket,
+        socket: Socket,
+        acceptedAtNanos: Long,
+    ): Boolean {
+        var heldSlot: AirPlayConnectionLimits.Slot? = null
+        var startedSession: AirPlaySession? = null
+        try {
+            // Opt-in (AirPlayConfig.limitControlConnections). Off, no connection is counted, refused, dropped or timed out.
+            val limited = attachment?.config?.limitControlConnections == true
+            val evicted = AtomicBoolean()
+            val timedOut = AtomicBoolean()
+            val becameActive = AtomicBoolean()
+            if (limited) {
+                val acquired = connectionLimits.tryAcquire(socket.inetAddress) {
+                    evicted.set(true)
+                    runCatching { socket.close() }
+                }
+                if (acquired == null) {
+                    Log.w(TAG, "airplay connection from ${socket.remoteSocketAddress} refused: connection limit")
+                    reportLimit("refused reason=connection_limit")
+                    socket.close()
+                    return true
+                }
+                heldSlot = acquired
+            }
+            val slot = heldSlot
+            Log.i(TAG, "airplay connection accepted from ${socket.remoteSocketAddress}")
+            try {
+                socket.tcpNoDelay = true
+                socket.keepAlive = true
+                socket.setSoLinger(true, 0)
+            } catch (_: SocketException) {
+                // The peer reset the socket, or a limit eviction closed it; one bad socket must not end the loop.
+                slot?.let(connectionLimits::release)
+                socket.close()
+                return true
+            }
+            val watchdog = AtomicReference<ScheduledFuture<*>?>()
+            val ended = AtomicBoolean()
+            val session = synchronized(this) {
+                if (!active.get() || generation != attachGeneration ||
+                    (serverSocket !== server && additionalServers.none { it === server })) {
+                    socket.close()
+                    slot?.let(connectionLimits::release)
+                    return false
+                }
+                val current = attachment
+                if (current == null) {
+                    socket.close()
+                    slot?.let(connectionLimits::release)
+                    return false
+                }
+                val internalPeer = isInternalAirPlayPeer(socket.inetAddress, socket.localAddress)
+                val reported = current.listenerIdentity == null || !internalPeer
+                current.listenerIdentity?.let { owner ->
+                    current.listener.onTcpAccepted(AirPlayTcpAccepted(
+                        owner, internalPeer, acceptedAtNanos,
+                    ))
+                }
+                runCatching { current.listener.onDebugLog(
+                    "airplay TCP accepted family=${if (socket.inetAddress is Inet6Address) "IPv6" else "IPv4"}",
+                ) }
+                AirPlaySession(
+                    socket = socket,
+                    config = current.config,
+                    identity = current.identity,
+                    pairings = current.pairings,
+                    mfi = current.mfi,
+                    listener = object : AirPlaySessionListener by current.listener {
+                        override fun allowsLargeVideoResources(session: AirPlaySession): Boolean =
+                            current.listener.allowsLargeVideoResources(session)
+
+                        override fun onVideoResourceRejected(session: AirPlaySession, streamId: Long, reason: String, bodyBytes: Int) =
+                            current.listener.onVideoResourceRejected(session, streamId, reason, bodyBytes)
+
+                        override fun onSessionActive(session: AirPlaySession) {
+                            becameActive.set(true)
+                            if (reported) current.listener.onSessionActive(session)
+                        }
+
+                        override fun onRemoteControlMessage(
+                            session: AirPlaySession,
+                            streamId: Long,
+                            message: Map<String, Any?>,
+                        ) {
+                            current.listener.onRemoteControlMessage(session, streamId, message)
+                        }
+
+                        override fun onVideoPlaybackUiRequested(session: AirPlaySession) {
+                            current.listener.onVideoPlaybackUiRequested(session)
+                        }
+
+                        override fun onRemoteControlStreamEnded(session: AirPlaySession, streamId: Long) {
+                            current.listener.onRemoteControlStreamEnded(session, streamId)
+                        }
+
+                        override fun onSessionEnded(session: AirPlaySession) {
+                            slot?.let(connectionLimits::release)
+                            ended.set(true)
+                            watchdog.get()?.cancel(false)
+                            if (evicted.get()) reportLimit("dropped reason=connection_limit")
+                            removeSession(session)
+                            // While no session is active, the app takes the end of any connection for a lost session and
+                            // starts over. A connection that the limits ended before it became the session must not do
+                            // that while another one is open: the iPhone may be connecting there right now. Without
+                            // another one it is reported, or a start whose only connection stalled would wait for ever.
+                            // A connection of the head unit itself is not another one: the app never hears of its end.
+                            val endedByLimit = (evicted.get() || timedOut.get()) && !becameActive.get()
+                            if (endedByLimit && hasReportedSession()) return
+                            if (reported) current.listener.onSessionEnded(session)
+                        }
+                    },
+                    media = current.media,
+                ).also { created ->
+                    startedSession = created
+                    slot?.verified = { created.controllerId != null }
+                    created.controlBodyBudget = controlBodyBudget
+                    addSession(created, reported)
+                }
+            }
+            if (limited) {
+                val future = prePairWatchdog.schedule(
+                    Runnable {
+                        if (session.controllerId == null) {
+                            timedOut.set(true)
+                            reportLimit("closed reason=no_pair_verify afterMs=${AirPlayConnectionLimits.PRE_PAIR_VERIFY_TIMEOUT_MILLIS}")
+                            session.close()
+                        }
+                    },
+                    AirPlayConnectionLimits.PRE_PAIR_VERIFY_TIMEOUT_MILLIS,
+                    TimeUnit.MILLISECONDS,
+                )
+                watchdog.set(future)
+                if (ended.get()) future.cancel(false)
+            }
+            session.start()
+            return true
+        } catch (error: Exception) {
+            // One bad connection must not end the accept thread: an uncaught exception there kills the process.
+            Log.w(TAG, "airplay connection from ${socket.remoteSocketAddress} dropped: ${error.javaClass.simpleName}", error)
+            // The process used to end here, which a crash record showed. Now the report has to say it, without the address.
+            runCatching { attachment?.listener?.onDebugLog("airplay connection dropped error=${error.javaClass.simpleName}") }
+            runCatching { startedSession?.close() }
+            runCatching { socket.close() }
+            heldSlot?.let(connectionLimits::release)
+            return true
+        }
     }
+
+    /**
+     * Says in the diagnostic report that the connection limits acted, without an address. Only the 1st, 2nd,
+     * 4th, 8th ... event of a listener is written, so a flood of connections cannot push everything else out of the report.
+     */
+    private fun reportLimit(event: String) {
+        val count = limitEvents.incrementAndGet()
+        if ((count and (count - 1)) != 0) return
+        runCatching { attachment?.listener?.onDebugLog("airplay connection $event limitEvents=$count") }
+    }
+
+    private fun addSession(session: AirPlaySession, reported: Boolean) {
+        synchronized(sessionsLock) {
+            sessions.add(session)
+            if (reported) reportedSessions.add(session)
+        }
+    }
+
+    private fun hasReportedSession(): Boolean = synchronized(sessionsLock) { reportedSessions.isNotEmpty() }
 
     private fun removeSession(session: AirPlaySession?) {
         if (session == null) return
-        synchronized(sessionsLock) { sessions.remove(session) }
+        synchronized(sessionsLock) {
+            sessions.remove(session)
+            reportedSessions.remove(session)
+        }
     }
 
     private fun closeSessionsLocked() {
@@ -338,6 +488,7 @@ class CarPlayVpnService : VpnService() {
                 }
             }
             sessions.clear()
+            reportedSessions.clear()
         }
     }
 
@@ -420,7 +571,10 @@ class CarPlayVpnService : VpnService() {
             }
             val origin = error.stackTrace.firstOrNull()
                 ?.let { " at ${it.className.substringAfterLast('.')}.${it.methodName}" }.orEmpty()
-            return chain + origin
+            // A multi-address bind names each family's own failure (#1356).
+            val addresses = error.suppressed.filterIsInstance<AirPlayPortSelector.AddressBindFailure>()
+                .joinToString("; ") { it.message.orEmpty() }
+            return chain + origin + if (addresses.isEmpty()) "" else " [$addresses]"
         }
     }
 }

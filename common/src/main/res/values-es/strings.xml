@@ -3,7 +3,7 @@
     <string name="existing_wifi_title">Wi-Fi existente / Misma LAN</string>
     <string name="existing_wifi_description">Usa un router o Wi-Fi portátil existente. Mantén el iPhone y el coche en la misma red con acceso a Internet.</string>
     <string name="existing_wifi_hint">Wi-Fi existente · Mantén ambos dispositivos en la misma Wi-Fi y el Bluetooth activado. No necesitas el punto de acceso del coche.</string>
-    <string name="existing_wifi_instructions">Conecta el coche y el iPhone a la misma Wi-Fi externa en los ajustes del sistema. Introduce su nombre exacto y contraseña WPA2; deja la contraseña vacía solo para una red abierta. Usa WPA2 o el modo mixto WPA2/WPA3 y desactiva el aislamiento de clientes del router. DiPlay mantiene esta conexión y no crea un punto de acceso.</string>
+    <string name="existing_wifi_instructions">Conecta el coche y el iPhone a la misma Wi-Fi externa en los ajustes del sistema. Introduce su nombre exacto y contraseña WPA2; una red abierta sin contraseña no funciona, porque el iPhone solo inicia CarPlay inalámbrico en una red con contraseña. Usa WPA2 o el modo mixto WPA2/WPA3 y desactiva el aislamiento de clientes del router. DiPlay mantiene esta conexión y no crea un punto de acceso.</string>
     <string name="existing_wifi_details">Datos de Wi-Fi externa</string>
     <string name="existing_wifi_ssid">Nombre de Wi-Fi externa (SSID)</string>
     <string name="existing_wifi_password">Contraseña de Wi-Fi externa</string>
@@ -84,7 +84,7 @@
     <string name="home_public_preview">VISTA PREVIA PÚBLICA  ·\u0020%1$s</string>
     <string name="choose_iphone_prefix">Elegir iPhone ·\u0020</string>
     <string name="audio_saved_value">Guardado: %1$d</string>
-    <string name="about_public_preview_prefix">Vista previa ·\u0020</string>
+    <string name="about_public_preview_prefix">Vista previa\u0020·\u0020%1$s</string>
     <string name="msg_car_hotspot_connect">DiPlay se conecta a través del punto de acceso del coche «%1$s». Actívalo en la configuración del coche y luego conéctate.</string>
     <string name="edit_saved_hotspot_prefix">Editar punto de acceso guardado ·\u0020</string>
     <string name="cluster_adb_multi_device">Si ADB lista varios dispositivos, usa adb -s &lt;car-device-ID&gt; shell appops set %1$s GET_USAGE_STATS allow. Encuentra el ID con adb devices.</string>
@@ -116,6 +116,18 @@
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">Un receptor de CarPlay independiente para unidades principales Android. Las conexiones con cable e inalámbricas se ejecutan en la unidad principal, con autenticación local. Un iPhone estándar puede conectarse sin jailbreak, Mac, dongle ni inicio de sesión.\n\nEsta versión preliminar usa una identidad de accesorio experimental. La compatibilidad con cada iPhone y cada unidad principal sigue en pruebas. No es un producto certificado por Apple.</string>
     <string name="android_9_compatibility">Compatibilidad con Android 9</string>
     <string name="app_permissions">Permisos de la aplicación</string>
+    <string name="settings_permissions">Permisos</string>
+    <string name="settings_permissions_summary">Todos los permisos que DiPlay necesita, en un solo lugar. Los interruptores de funciones se quedan con sus funciones.</string>
+    <string name="settings_permission_overlay_missing">Mostrar sobre otras aplicaciones: no permitido.</string>
+    <string name="settings_permission_overlay_open">Permitir mostrar sobre otras aplicaciones</string>
+    <string name="settings_permission_accessibility_missing">El servicio de accesibilidad está desactivado. Los avisos USB no se pueden confirmar automáticamente.</string>
+    <string name="usb_auto_confirm_status_on">Confirmación automática del aviso USB: activada</string>
+    <string name="btn_open_accessibility_setting">Abrir los ajustes de accesibilidad del sistema</string>
+    <string name="center_map_auto_hide_active">Ocultar automáticamente al salir de la pantalla de inicio: activado</string>
+    <string name="center_map_auto_hide_needed">Ocultar automáticamente al salir de la pantalla de inicio: no activo. Concede el acceso al uso por ADB o mediante el servicio de accesibilidad.</string>
+    <string name="settings_permission_grant_adb_hint">Concede accesibilidad, acceso al uso y mostrar sobre otras aplicaciones por ADB local. Los ajustes del sistema y los permisos de la aplicación usan los botones de arriba.</string>
+    <string name="settings_permission_grant_adb">Conceder permisos por ADB</string>
+    <string name="settings_permission_open">Abrir Permisos</string>
     <string name="app_settings">Ajustes de la aplicación</string>
     <string name="apply_and_reconnect">Aplicar y reconectar</string>
     <string name="audio">Audio</string>
@@ -167,6 +179,8 @@
     <string name="connect">Conectar</string>
     <string name="connect_phone">Conectar teléfono</string>
     <string name="connect_when_diplay_opens">Conectar al abrir DiPlay</string>
+    <string name="settings_bluetooth_auto_on">Activar el Bluetooth automáticamente</string>
+    <string name="settings_bluetooth_auto_on_description">Para unidades principales que apagan el Bluetooth de Android mientras el coche está en reposo. Si el Bluetooth está apagado al abrir DiPlay o al iniciar CarPlay inalámbrico, DiPlay lo activa. Si apagas el Bluetooth mientras DiPlay está en marcha, sigue apagado hasta que el coche salga del reposo o DiPlay se reinicie. En Android 13 y versiones posteriores se necesita ADB.</string>
     <string name="connect_with_usb">Conectar por USB</string>
     <string name="connect_your_iphone_with_a_usb_cable">Conecta tu iPhone con un cable USB</string>
     <string name="connecting_bluetooth">Conectando Bluetooth</string>
@@ -184,7 +198,6 @@
     <string name="could_not_save_image">No se pudo guardar la imagen</string>
     <string name="could_not_save_the_report">No se pudo guardar el informe</string>
     <string name="could_not_start_carplay_return_to_diplay_and_check_app_per">No se pudo iniciar CarPlay. Vuelve a DiPlay y comprueba los permisos de la aplicación.</string>
-    <string name="custom_1_1_icon">Icono personalizado 1:1</string>
     <string name="debug_logs">Registros de depuración</string>
     <string name="default_icon">Icono predeterminado</string>
     <string name="default_placeholder_icon">Icono de marcador de posición predeterminado</string>
@@ -192,6 +205,8 @@
     <string name="diagnostics">Diagnóstico</string>
     <string name="discard_changes_and_exit_settings">Descartar cambios y salir de los ajustes</string>
     <string name="disconnect">Desconectar</string>
+    <string name="session_notification_channel">Conexión de CarPlay</string>
+    <string name="session_notification_running">Conexión de CarPlay en curso</string>
     <string name="discovering_iphone">Buscando iPhone</string>
     <string name="display_and_performance">Pantalla y rendimiento</string>
     <string name="done">Listo</string>
@@ -452,7 +467,7 @@
     <string name="adb_dashboard_does_not_send_map">Panel: %1$s, así que el iPhone no envía el mapa.</string>
     <string name="adb_not_approved">DiPlay aún no está autorizado. Toca «Comprobar acceso ADB» y permite DiPlay en la pantalla del coche.</string>
     <string name="adb_off">ADB por red está desactivado. Actívalo en las opciones de desarrollador de la unidad principal.</string>
-    <string name="adb_network_not_answering">La depuración USB está activada, pero ADB por red no responde. Activa ADB por red en las opciones de desarrollador de la unidad principal. Si ya está activado, desactívalo y vuelve a activarlo.</string>
+    <string name="adb_network_not_answering">La depuración USB está activada, pero ADB por red no responde. Activa ADB por red en las opciones de desarrollador de la unidad principal. Si ya está activado, desactívalo y vuelve a activarlo. Si no existe esa opción, ejecuta “adb tcpip 5555” desde un ordenador conectado por USB, y de nuevo después de cada reinicio de la unidad principal.</string>
     <string name="adb_pairing_only">Esta unidad principal solo ofrece depuración inalámbrica con emparejamiento, que DiPlay aún no admite.</string>
     <string name="navi_mode_off">Apagado</string>
     <string name="navi_mode_turn_on_by_navi">Activar con la navegación</string>
@@ -508,6 +523,10 @@
     <string name="wheel_speed_for_tunnels_description">Con «Informar la ubicación al iPhone» activado, DiPlay también envía la velocidad de las ruedas y la marcha, para que Apple Maps siga moviendo tu posición en túneles y aparcamientos. Reconecta CarPlay. Requiere ADB por red en la unidad principal.</string>
     <string name="video_while_parked">Vídeo con el coche aparcado</string>
     <string name="video_while_parked_description">iOS 27: el vídeo que envías a CarPlay desde el iPhone se reproduce en la pantalla del coche mientras está en P. El reproductor se cierra al salir de P; sin ADB el vídeo queda desactivado y el iPhone solo reproduce el audio. El vídeo HTTPS normal (por ejemplo, de Safari) funciona; el vídeo protegido con FairPlay, como Apple TV+, necesita un receptor con licencia y aquí no se reproduce. Vuelve a conectar CarPlay. Requiere ADB por red en la unidad principal.</string>
+    <string name="settings_video_use_iphone_network">Usar la red del iPhone para el tráfico de vídeo (experimental)</string>
+    <string name="settings_video_use_iphone_network_description">Carga el vídeo en streaming mediante la conexión a Internet del iPhone y puede usar sus datos móviles. Los vídeos de un solo archivo siguen usando la conexión de la unidad principal. Si un vídeo en streaming no se reproduce, desactiva esta opción. Se aplica al próximo vídeo que abras.</string>
+    <string name="video_off_gear_unreadable">Los vídeos no se pueden reproducir en la pantalla del coche: DiPlay no puede leer la marcha.</string>
+    <string name="video_gear_no_reply">El ADB de la unidad principal no respondió a la lectura de la marcha.</string>
     <string name="cluster_song">Canción en el cuadro</string>
     <string name="cluster_song_description">El título y el artista de la canción de CarPlay aparecen en la tarjeta de música del cuadro de instrumentos, con reproducción y pausa. La tarjeta se muestra como la fuente de música «otra» de BYD, porque el cuadro no dibuja la fuente propia de CarPlay. Se aplica al instante. Requiere ADB por red en la unidad principal.</string>
     <string name="cluster_song_gate">Activar la tarjeta de música automáticamente</string>
@@ -516,6 +535,9 @@
     <string name="video_play">Reproducir</string>
     <string name="video_pause">Pausa</string>
     <string name="video_cannot_play">Este vídeo no se puede reproducir en la pantalla del coche. El vídeo protegido, como Apple TV+, necesita un receptor con licencia.</string>
+    <string name="video_cannot_load">El vídeo dejó de cargarse. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="video_cannot_play_here">Este vídeo no se puede reproducir en la pantalla del coche: la unidad principal no puede leer ni decodificar su formato.</string>
+    <string name="video_cannot_play_on_car">Este vídeo no se puede reproducir en la pantalla del coche.</string>
     <string name="safe_area_mapping_summary">Zona segura: %1$d x %2$d en (%3$d, %4$d) dentro de %5$d x %6$d</string>
     <string name="navigation_widget_label">Navegación de CarPlay</string>
     <string name="navigation_widget_description">Próximo giro, distancia, llegada y canción de CarPlay</string>
@@ -589,6 +611,7 @@
     <string name="hotspot_control_timeout">Se agotó el tiempo de espera del punto de acceso. Actívalo en los ajustes del coche.</string>
     <string name="hotspot_control_failed">No se pudo iniciar el punto de acceso. Actívalo en los ajustes del coche.</string>
     <string name="byd_adb_features">Funciones BYD · requieren ADB</string>
+    <string name="settings_car_hotspot_adb">Punto de acceso del coche por ADB</string>
     <string name="location_reporting_reconnects">Cambiar este ajuste vuelve a conectar la sesión activa de CarPlay.</string>
     <string name="diagnostic_report_saved_in_app">El informe se guardó de forma privada en DiPlay porque no había una ubicación pública disponible. Compártelo o míralo aquí. No se envía nada automáticamente.</string>
     <string name="diagnostic_report_saved_to_path">El informe se guardó en:\n%1$s\n\nTambién puedes compartirlo o verlo aquí. No se envía nada automáticamente.</string>
@@ -603,6 +626,11 @@
     <string name="wheel_keys_adb_failed">ADB no está disponible: %1$s</string>
     <string name="wheel_keys_open_settings">Abrir ajustes de accesibilidad</string>
     <string name="wheel_keys_no_settings">Esta unidad no tiene pantalla de ajustes de accesibilidad. Usa el botón de ADB.</string>
+    <string name="settings_wheel_keys_restart">Reiniciar DiPlay para iniciar el servicio · ADB</string>
+    <string name="settings_wheel_keys_restart_description">DiPlay volvió a permitir el servicio, pero Android no lo inició. Reiniciar DiPlay mediante el ADB del coche puede solucionarlo. CarPlay se desconecta.</string>
+    <string name="settings_wheel_keys_restart_title">¿Reiniciar DiPlay?</string>
+    <string name="settings_wheel_keys_restart_message">DiPlay se cierra y se vuelve a abrir. Si CarPlay está conectado, se desconecta. Hazlo solo con el coche estacionado. Si funciona, los botones del volante vuelven unos 10 segundos después de abrirse DiPlay.\n\nCuando haya funcionado una vez, DiPlay hará lo mismo por sí solo si el coche abre DiPlay al arrancar y el servicio vuelve a atascarse: una vez por arranque y solo antes de que se conecte CarPlay.</string>
+    <string name="settings_wheel_keys_restart_confirm">Reiniciar DiPlay</string>
     <string name="wheel_zoom_behaviour">Botón de modo</string>
     <string name="wheel_zoom_behaviour_toggle">cambia hasta volver a pulsarlo</string>
     <string name="wheel_zoom_behaviour_timed">zoom durante 5 segundos</string>
@@ -623,8 +651,9 @@
     <string name="settings_usb_charging">Carga del iPhone</string>
     <string name="settings_usb_charging_normal">Normal (2,4 A)</string>
     <string name="settings_usb_charging_reduced">Reducida (1,5 A)</string>
+    <string name="settings_usb_charging_medium">Media (1 A)</string>
     <string name="settings_usb_charging_low">Baja (0,5 A)</string>
-    <string name="settings_usb_charging_description">Corriente de carga que DiPlay ofrece al iPhone por USB. Si CarPlay por cable se corta cada pocos segundos y el iPhone se vuelve a conectar solo, puede que el puerto USB del coche no dé suficiente energía: prueba Reducida y después Baja. El iPhone cargará más despacio. Se aplica en la próxima conexión USB.</string>
+    <string name="settings_usb_charging_description">Corriente de carga que DiPlay ofrece al iPhone por USB. Si CarPlay por cable se corta cada pocos segundos y el iPhone se vuelve a conectar solo, puede que el puerto USB del coche no dé suficiente energía: prueba Reducida, luego Media y después Baja. El iPhone cargará más despacio. Se aplica en la próxima conexión USB.</string>
     <string name="wheel_joystick_auto_off">El joystick se desactiva solo</string>
     <string name="wheel_joystick_auto_off_description">Tras 15 segundos sin pulsar nada y al iniciar una ruta, los botones vuelven a controlar la música y el volumen.</string>
     <string name="wheel_joystick_on">Joystick activado</string>
@@ -672,7 +701,13 @@
     <string name="side_panel_show">Panel lateral</string>
     <string name="side_panel_full_screen">⤢ Pantalla completa</string>
     <string name="main_buffered_audio">Música con búfer (experimental)</string>
-    <string name="main_buffered_audio_description">Las apps compatibles, como Apple Music, envían hasta unos dos minutos de música por adelantado, así que los cortes breves del Wi-Fi no se oyen. Las demás apps siguen igual. Reconecta CarPlay.</string>
+    <string name="main_buffered_audio_description">Las apps compatibles, como Apple Music, envían hasta unos dos minutos de música por adelantado, así que los cortes breves del Wi-Fi no se oyen. Las demás apps siguen igual. Se aplica en la próxima conexión.</string>
+    <string name="settings_car_bluetooth_audio">Audio de CarPlay por el Bluetooth del coche (experimental)</string>
+    <string name="settings_car_bluetooth_audio_description">DiPlay no ofrece audio de CarPlay al iPhone, así que la música, la navegación y las llamadas van por la conexión Bluetooth del iPhone con el coche. Mantén el iPhone emparejado y elige Bluetooth como fuente de audio del coche. Si el sonido sale por el iPhone, desactívalo. Reconecta CarPlay.</string>
+    <string name="settings_car_bluetooth_music_focus">Recuperar la música por Bluetooth del coche (experimental)</string>
+    <string name="settings_car_bluetooth_music_focus_description">Solo con el audio de CarPlay por el Bluetooth del coche. Cuando otra app del coche, como la radio, se ha quedado con el sonido, DiPlay pide al reproductor Bluetooth del coche que lo recupere cuando el iPhone empieza a reproducir y cuando vuelves a CarPlay mientras el iPhone reproduce. No se envía nada al iPhone. Funciona con el reproductor Bluetooth propio de Android; las unidades principales con su propia app de Bluetooth pueden ignorarlo.</string>
+    <string name="settings_car_music_link_drop">Desconectar la música Bluetooth del coche durante CarPlay (experimental)</string>
+    <string name="settings_car_music_link_drop_description">En algunas unidades, la conexión de música Bluetooth del propio coche con el iPhone pausa la música de CarPlay en cuanto empieza. Con esta opción, DiPlay desconecta solo esa conexión de música con el iPhone de esta sesión mientras CarPlay funciona e intenta volver a conectarla cuando CarPlay termina; en algunas unidades no es posible, y la música Bluetooth del coche puede quedarse desconectada cuando CarPlay termina. Donde la unidad lo permite, DiPlay también desactiva el ajuste de música Bluetooth del coche para ese iPhone mientras CarPlay funciona y lo vuelve a activar después; si la unidad se apaga antes, DiPlay lo vuelve a activar la próxima vez que se abre. Las llamadas por el Bluetooth del coche y el emparejamiento se mantienen. No hace nada si el audio de CarPlay va por el Bluetooth del coche. Por cable usa el iPhone elegido en DiPlay. Se aplica en la próxima conexión.</string>
     <string name="call_echo_cancellation">Cancelación de eco en llamadas (experimental)</string>
     <string name="call_echo_cancellation_description">Intenta reducir el eco de los altavoces que recibe la otra persona en llamadas de CarPlay. El resultado depende del equipo del coche. Se aplica en la próxima conexión de CarPlay.</string>
     <string name="call_voice_filter">Voces más claras en llamadas (experimental)</string>
@@ -682,13 +717,29 @@
     <string name="phone_audio_route_apps">Audio telefónico del coche en llamadas VoIP de otras apps (experimental)</string>
     <string name="phone_audio_route_apps_description">Hace lo mismo mientras otra app, como WhatsApp, Telegram o Zoom, está en una llamada de voz o vídeo. Las notas de voz y las grabaciones normales no se tocan porque el coche silencia el micrófono normal en este estado. Requiere que DiPlay esté en ejecución, por lo que también activa el servicio de accesibilidad de las teclas del volante. Desactivado por defecto.</string>
     <string name="smooth_video">Vídeo fluido (experimental)</string>
-    <string name="smooth_video_description">Muestra cada fotograma de la pantalla principal de CarPlay en el momento que marcó el iPhone más un pequeño retardo, en lugar de en cuanto se decodifica. El retardo se ajusta solo para que la mayoría de los fotogramas se decodifiquen a tiempo; los que aun así no están listos a tiempo se muestran al instante. El desplazamiento puede verse más uniforme, pero el toque responde más tarde. Los ajustes de imagen no se aplican. Reconecta CarPlay.</string>
+    <string name="smooth_video_description">Muestra cada fotograma de la pantalla principal de CarPlay en el momento que marcó el iPhone más un pequeño retardo, en lugar de en cuanto se decodifica. El retardo se ajusta solo para que la mayoría de los fotogramas se decodifiquen a tiempo; los que aun así no están listos a tiempo se muestran al instante. El desplazamiento puede verse más uniforme, pero el toque responde más tarde. Los ajustes de imagen no se aplican. Se aplica en la próxima conexión.</string>
     <string name="settings_mtk_decoder_tuning">Baja latencia del decodificador MTK (experimental)</string>
     <string name="settings_mtk_decoder_tuning_description">Se detectó %1$s para el formato de vídeo seleccionado. Usa un decodificador MTK dedicado de baja latencia cuando está disponible. En decodificadores OMX antiguos prueba primero baja latencia sin reordenación y después solo baja latencia. Vuelve automáticamente si el decodificador rechaza la configuración o falla. Puede reducir el retardo, pero algunos firmwares pueden entrecortarse o fallar. Se aplica en la próxima conexión de CarPlay.</string>
     <string name="settings_direct_video_output">Salida de vídeo directa (experimental)</string>
-    <string name="settings_direct_video_output_description">Envía la imagen de CarPlay directamente al compositor de la unidad principal en lugar de dibujarla dentro de la ventana de DiPlay. Puede reducir el retardo en aproximadamente un refresco de pantalla. Los ajustes de imagen no se aplican. Vuelve a conectar CarPlay.</string>
+    <string name="settings_direct_video_output_description">Envía la imagen de CarPlay directamente al compositor de la unidad principal en lugar de dibujarla dentro de la ventana de DiPlay. Puede reducir el retardo en aproximadamente un refresco de pantalla. Los ajustes de imagen no se aplican. Se aplica en la próxima conexión.</string>
     <string name="settings_low_latency_decoder">Decodificación de baja latencia (experimental)</string>
-    <string name="settings_low_latency_decoder_description">Pide a los decodificadores de vídeo de Qualcomm que entreguen cada fotograma en cuanto se decodifica, en lugar de retener los siguientes, y muestra cada fotograma decodificado desde un hilo dedicado sin esperar a que llegue el siguiente. Puede reducir el retardo en decenas de milisegundos. Desactívalo si la imagen muestra artefactos o se congela. Se aplica en la próxima conexión.</string>
+    <string name="settings_low_latency_decoder_description">Pide a los decodificadores de vídeo que entreguen cada fotograma en cuanto se decodifica, en lugar de retener los siguientes, y muestra cada fotograma decodificado desde un hilo dedicado sin esperar a que llegue el siguiente. La solicitud de baja latencia en sí solo se aplica a los decodificadores de Qualcomm; en otros decodificadores, incluido Spreadtrum, el ajuste sigue activando el hilo dedicado. Puede reducir el retardo en decenas de milisegundos. Desactívalo si la imagen muestra artefactos o se congela. Se aplica en la próxima conexión.</string>
+    <string name="settings_wifi_channel_scan">Exploración de canales Wi-Fi</string>
+    <string name="settings_wifi_channel_scan_description">Explora el Wi-Fi de 2,4 GHz y recomienda el canal más libre entre 1, 6 y 11 para Wi-Fi Direct. Solo se cuentan las redes de los canales 1, 6 y 11 exactamente.</string>
+    <string name="settings_wifi_channel_scan_button">Explorar canales Wi-Fi</string>
+    <string name="settings_wifi_channel_scan_scanning">Buscando redes Wi-Fi…</string>
+    <string name="settings_wifi_channel_scan_empty">No se encontraron redes en los canales 1, 6 ni 11. Solo se cuentan las redes que están exactamente en esos canales.</string>
+    <string name="settings_wifi_channel_scan_channel">Canal %1$d: %2$d redes, señal más fuerte %3$d dBm</string>
+    <string name="settings_wifi_channel_scan_channel_empty">Canal %1$d: sin redes</string>
+    <string name="settings_wifi_channel_scan_recommend">Canal recomendado: %1$d</string>
+    <string name="settings_wifi_channel_scan_apply">Usar el canal %1$d</string>
+    <string name="settings_wifi_channel_scan_needs_location">Activa la ubicación y concede el permiso de ubicación precisa para explorar redes Wi-Fi.</string>
+    <string name="settings_wifi_channel_scan_failed">La exploración Wi-Fi falló. Inténtalo de nuevo en un momento.</string>
+    <string name="settings_wifi_channel_scan_wifi_off">Enciende el Wi-Fi del coche para explorar redes.</string>
+    <string name="settings_wifi_channel_scan_band_change">Tu elección actual es %1$s. Usar el canal %2$d cambiará Wi-Fi Direct a 2,4 GHz.</string>
+    <string name="settings_wifi_channel_scan_session_running">La exploración no está disponible mientras CarPlay está conectado.</string>
+    <string name="settings_weak_device_mode">Modo de unidad principal débil (experimental)</string>
+    <string name="settings_weak_device_mode_description">Un interruptor para unidades principales lentas: baja la Resolución al 75 % si es mayor, usa la Salida de vídeo directa y pone el Búfer de música (inalámbrico) en su valor más estable, así la música empieza y se pausa más tarde. Mientras está activado, los ajustes de imagen no se aplican. Al desactivarlo se deshacen los cambios realizados en esos ajustes mientras estaba activado. Se aplica en la próxima conexión de CarPlay.</string>
     <string name="settings_fps_counter">Contador de FPS</string>
     <string name="settings_fps_counter_description">Muestra un contador en la esquina superior derecha de CarPlay: fotogramas mostrados por segundo (verde desde 50, amarillo desde 30, rojo por debajo), fotogramas recibidos del iPhone por segundo y el tiempo de decodificación. Una pantalla quieta muestra pocos fotogramas porque el iPhone no envía ninguno.</string>
     <string name="car_button_in_carplay">Botón del coche en CarPlay</string>
@@ -697,6 +748,17 @@
     <string name="car_button_name">Nombre</string>
     <string name="car_button_description">CarPlay muestra este icono y este nombre en su lista de apps. Tócalo para volver a la pantalla del coche. Los cambios se aplican la próxima vez que CarPlay se conecte.</string>
     <string name="car_button_saved_next_connection">Guardado. CarPlay mostrará el nuevo icono y nombre la próxima vez que se conecte.</string>
+    <string name="settings_car_brand_title">Insignia de marca</string>
+    <string name="settings_car_brand_summary">Elige la insignia de la serie BYD que CarPlay muestra en su lista de apps. El nombre solo se actualiza si sigue siendo el predeterminado o el nombre de una insignia. Elegir una insignia sustituye la imagen personalizada.</string>
+    <string name="settings_car_brand_default">Predeterminado (BYD)</string>
+    <string name="settings_car_brand_wangchao">Dynasty</string>
+    <string name="settings_car_brand_haiyang">Ocean</string>
+    <string name="settings_car_brand_fangchengbao">Fang Cheng Bao</string>
+    <string name="settings_car_brand_denza">Denza</string>
+    <string name="settings_car_brand_yangwang">Yangwang</string>
+    <string name="settings_car_brand_linghui">Linghui</string>
+    <string name="settings_car_brand_reset_image">Restablecer al icono de la marca</string>
+<string name="settings_car_brand_reset">Restablecer la insignia y el nombre predeterminados</string>
     <string name="this_head_unit_has_no_image_picker">Esta unidad principal no tiene selector de imágenes.</string>
     <string name="open_full_settings">Abrir los ajustes completos de DiPlay</string>
     <string name="settings_swipe_target_label">El deslizamiento abre</string>
@@ -735,8 +797,8 @@
     <string name="boot_start_repair_running">Aplicando excepciones de arranque automático…</string>
     <string name="bt_suspend_delay">Retraso de la pausa Bluetooth</string>
     <string name="bt_suspend_delay_option">%1$d s tras conectar</string>
-    <string name="bt_suspend_during_carplay">Pausar el Bluetooth del coche con CarPlay · requiere ADB</string>
-    <string name="bt_suspend_during_carplay_description">El teléfono mantiene el manos libres del coche, por lo que una llamada suena en el teléfono Bluetooth del coche y en CarPlay a la vez. Al activarlo: se pausa el Bluetooth del coche por ADB durante la sesión de CarPlay y las llamadas suenan solo en CarPlay; con el Bluetooth apagado, las llamadas de CarPlay salen por el altavoz y el micrófono del coche. Se reactiva al terminar y antes del próximo enlace inalámbrico. El emparejamiento no se toca. Surte efecto en la próxima conexión.</string>
+    <string name="bt_suspend_during_carplay">Pausar el Bluetooth del coche con CarPlay</string>
+    <string name="bt_suspend_during_carplay_description">El teléfono mantiene el manos libres del coche, por lo que una llamada suena en el teléfono Bluetooth del coche y en CarPlay a la vez. Al activarlo: se pausa el Bluetooth del coche durante la sesión de CarPlay y las llamadas suenan solo en CarPlay; con el Bluetooth apagado, las llamadas de CarPlay salen por el altavoz y el micrófono del coche. Se reactiva al terminar y antes del próximo enlace inalámbrico. El emparejamiento no se toca. Surte efecto en la próxima conexión. En Android 13 y versiones posteriores se necesita ADB.</string>
     <string name="check_for_updates">Buscar actualizaciones</string>
     <string name="cn_changelog_missing">Este paquete no incluye el registro CN.</string>
     <string name="cn_changelog_title">Historial de versiones CN</string>
@@ -755,7 +817,7 @@
     <string name="update_channel_github">GitHub directo</string>
     <string name="update_check_failed">No se pudo conectar con el servidor de actualizaciones: %1$s. Prueba más tarde.</string>
     <string name="update_download_failed">Error al descargar: %1$s. Comprueba la conexión.</string>
-    <string name="update_downloading">Descargando actualización…</string>
+    <string name="update_downloading">Descargando · %1$d%%</string>
     <string name="update_install_failed">No se abrió el instalador. Permite a DiPlay instalar apps desconocidas e inténtalo de nuevo.</string>
     <string name="update_allow_unknown">Permite que DiPlay instale apps de origen desconocido en la página que se acaba de abrir y vuelve: la instalación continúa sola.</string>
     <string name="settings_interface_size">Tamaño de la interfaz</string>
@@ -770,7 +832,13 @@
     <string name="update_install">Instalar %1$s</string>
     <string name="update_failed">Error de actualización</string>
     <string name="update_available_home">Actualización disponible</string>
+    <string name="update_available_dialog_message">DiPlay %1$s ya está disponible. Descárgalo ahora o instálalo más tarde en Ajustes → Acerca de.</string>
     <string name="update_saved_to">Guardado en %1$s</string>
+    <string name="update_installed_version">Versión instalada: %1$s</string>
+    <string name="update_latest_version">Última versión disponible: %1$s</string>
+    <string name="update_release_notes">Notas de la versión:</string>
+    <string name="update_no_release_notes">No hay notas de la versión disponibles.</string>
+    <string name="update_no_internet">DiPlay no pudo conectarse a GitHub. Comprueba la conexión a Internet e inténtalo de nuevo.</string>
     <string name="backup_title">Copia de seguridad de ajustes</string>
     <string name="backup_open">Copiar o restaurar en un teléfono</string>
     <string name="backup_open_description">Muestra un código QR para exportar o importar los ajustes de DiPlay desde el navegador de un teléfono en la misma red. El servicio se detiene al salir de la página.</string>
@@ -787,10 +855,12 @@
     <string name="settings_cluster_menu_small_state_small">ventana pequeña activa</string>
     <string name="settings_cluster_menu_small_state_full">ventana completa</string>
     <string name="settings_cluster_menu_small_state_unknown">esperando al cuadro</string>
-    <string name="settings_car_bluetooth_audio">Audio de CarPlay por el Bluetooth del coche (experimental)</string>
-    <string name="settings_car_bluetooth_audio_description">DiPlay no ofrece audio de CarPlay al iPhone, así que la música, la navegación y las llamadas van por la conexión Bluetooth del iPhone con el coche. Mantén el iPhone emparejado y elige Bluetooth como fuente de audio del coche. Si el sonido sale por el iPhone, desactívalo. Reconecta CarPlay.</string>
+
+
     <string name="settings_media_over_bluetooth">Música por el Bluetooth del coche, navegación por CarPlay (experimental)</string>
     <string name="settings_media_over_bluetooth_description">DiPlay no ofrece audio de música al iPhone, así que la música va por la conexión Bluetooth del iPhone con el coche, mientras que los avisos de navegación, las alertas, las llamadas y Siri siguen usando el audio de CarPlay. Mantén el iPhone emparejado con el coche y elige Bluetooth como fuente de audio. Si la música se corta o suena en el iPhone, desactívalo. Reconecta CarPlay.</string>
+    <string name="settings_update_offer_dialog">Mostrar un diálogo cuando se encuentre una actualización</string>
+    <string name="settings_update_offer_dialog_description">Cuando la búsqueda diaria encuentra una versión nueva, DiPlay también pregunta una vez en su pantalla de inicio si quieres descargarla. No pregunta mientras CarPlay está en marcha o se está iniciando. No comprueba si el coche está en movimiento.</string>
     <string name="setup_guide">Guía de configuración</string>
     <string name="setup_guide_description">Descubre tu versión de DiLink, elige una conexión y activa las funciones adecuadas para tu coche.</string>
     <string name="setup_step_of">PASO %1$d DE %2$d</string>
@@ -826,6 +896,15 @@
     <string name="settings_gesture_disabled">Desactivado</string>
     <string name="settings_gesture_disabled_hint">El gesto de deslizar hacia abajo está desactivado.</string>
     <string name="settings_gesture_disabled_action">Menú rápido · deslizamiento desactivado (toca para cambiar)</string>
+
+
+
+
+
+
+
+
+
     <string name="cluster_small_window_card_opacity">Tarjeta de giro en miniatura · opacidad</string>
 
     <!-- Optional BYD ambient lighting. -->
@@ -872,8 +951,8 @@
     <string name="settings_ambient_colors_hint_follow">Toca los colores que pueden usar las luces. Cambian entre tu selección.</string>
     <string name="settings_ambient_colors_hint_fixed">Toca el color que quieres usar. El modo fijo muestra un solo color.</string>
     <string name="settings_ambient_colors_hint_album">Los colores salen de la portada del álbum. Desactiva Seguir la portada del álbum para elegirlos tú.</string>
-    <string name="settings_ambient_swatch">Color %1$d</string>
-    <string name="settings_ambient_swatch_selected">Color %1$d, seleccionado</string>
+    <string name="settings_ambient_swatch">Color %1$d · %2$s</string>
+    <string name="settings_ambient_swatch_selected">Color %1$d · %2$s, seleccionado</string>
     <string name="settings_ambient_brightness_value">Nivel %1$d de 6</string>
     <string name="settings_ambient_select_one">Selecciona al menos un color</string>
     <string name="settings_ambient_brightness">Brillo máximo</string>
@@ -908,14 +987,20 @@
     <string name="settings_carplay_same_task_description">Para launchers que muestran DiPlay en una tarjeta o en una ventana PiP, como el escritorio DiYou de BYD. CarPlay se abre en la propia ventana de DiPlay, como en la versión 0.2.11 y anteriores, en lugar de en otra a pantalla completa. Se aplica la próxima vez que se abra CarPlay, sin desconectar.</string>
     <string name="settings_hotspot_name_non_english">Con caracteres chinos u otros no ingleses en el nombre, CarPlay puede quedarse en «Preparando CarPlay…»: algunas unidades emiten ese nombre de una forma que el iPhone no encuentra. Si pasa, cambia el nombre del punto de acceso del coche a letras inglesas y números.</string>
     <string name="settings_speech_without_low_rates">Voz de navegación más clara por USB (experimental)</string>
-    <string name="settings_speech_without_low_rates_description">Por USB, el iPhone puede enviar las indicaciones de navegación y las respuestas habladas de Siri con calidad telefónica de 8 kHz. Esta opción deja de ofrecer 8 y 16 kHz para ese audio y el iPhone elige una frecuencia mayor. Si las indicaciones dejan de oírse, desactívala. Reconecta CarPlay.</string>
+    <string name="settings_speech_without_low_rates_description">Por USB, el iPhone puede enviar las indicaciones de navegación y las respuestas habladas de Siri con calidad telefónica de 8 kHz. Esta opción deja de ofrecer 8 y 16 kHz para ese audio y el iPhone elige una frecuencia mayor. Si las indicaciones dejan de oírse, desactívala. Se aplica en la próxima conexión.</string>
     <string name="settings_call_at_call_rate">Llamadas a su propia frecuencia (experimental)</string>
-    <string name="settings_call_at_call_rate_description">Ofrece las llamadas como PCM a su propia frecuencia (8, 16, 24 o 32 kHz) en lugar de Opus a 48 kHz, como el receptor CarPlay original. Se aplica en la próxima conexión. Si una llamada no tiene sonido, desactívalo.</string>
+    <string name="settings_call_at_call_rate_description">Ofrece las llamadas como PCM a su propia frecuencia (8, 16, 24 o 32 kHz) en lugar de Opus a 48 kHz, como el receptor CarPlay original. Solo con cable USB: por Wi-Fi el iPhone se quedaba entonces con todo el sonido de CarPlay, así que la conexión inalámbrica ofrece los formatos habituales. Se aplica en la próxima conexión. Si una llamada no tiene sonido, desactívalo.</string>
+    <string name="settings_wheel_long_press_seek">Mantener siguiente/anterior para avanzar o retroceder (experimental)</string>
+    <string name="settings_wheel_long_press_seek_description">En unidades principales cuyo volante envía teclas propias de pulsación larga para siguiente y anterior (BYD DiLink 3), una pulsación larga avanza o retrocede rápido durante unos 2,5 segundos en lugar de no hacer nada. Aún no se ha probado con un iPhone. Se aplica en la próxima conexión.</string>
+    <string name="settings_declare_automatic_appearance">Indicar al iPhone que la apariencia de CarPlay es automática (experimental)</string>
+    <string name="settings_declare_automatic_appearance_description">Al conectarse el iPhone, le indica que CarPlay y su mapa eligen claro u oscuro automáticamente, como hace DiPlay desde la 0.2.16. Si CarPlay no sigue el ajuste Modo día/noche de CarPlay, desactiva esta opción. Se aplica en la próxima conexión.</string>
     <string name="bluetooth_connections_not_real">El Bluetooth de Android de esta unidad principal indica una conexión, pero nada llega al iPhone: incluso la conexión a un servicio que no existe tiene éxito. Aquí el Bluetooth lo gestiona un módulo propio del fabricante que las apps no pueden usar, por lo que CarPlay inalámbrico no puede funcionar en esta unidad principal. Prueba una conexión USB.</string>
     <string name="bluetooth_cannot_open_connections">El Bluetooth de Android de esta unidad principal no puede abrir conexiones para las apps: al firmware le falta la parte por la que se conectan las apps. Las llamadas y la música por el Bluetooth del coche no se ven afectadas, pero CarPlay inalámbrico no puede funcionar en esta unidad principal. Prueba una conexión USB.</string>
     <string name="bluetooth_will_not_stay_on_hint">Si el Bluetooth no se queda activado ahí, esta unidad principal reserva el Bluetooth para sus propias llamadas y música, y las apps no pueden usarlo. En ese caso CarPlay inalámbrico no puede funcionar: usa un cable USB.</string>
     <string name="settings_fce_cluster_guidance">Indicaciones en el cuadro FCE (experimental)</string>
     <string name="settings_fce_cluster_guidance_description">Muestra las flechas de CarPlay y la distancia al próximo giro en la vista de navegación del cuadro de instrumentos en unidades FCE, escribiendo en el servicio del vehículo de la unidad. Probado solo en un coche; desactívalo si el cuadro se comporta de forma inesperada.</string>
+    <string name="settings_direct_hud">Indicaciones directas en el HUD (experimental)</string>
+    <string name="settings_direct_hud_description">Envía las flechas, la distancia y los nombres de las calles directamente al receptor del HUD del coche, en lugar de la salida habitual del HUD y el panel de instrumentos. Comprueba que el panel siga mostrando las flechas de giro y desactívalo si falta algo. Se aplica en la próxima conexión de CarPlay.</string>
     <string name="settings_cluster_music">Música en el cuadro (experimental)</string>
     <string name="settings_cluster_music_description">Muestra la portada cuadrada sobre el mapa del cuadro. Elige portada temporal (8 segundos) o permanente; el título y artista siempre aparecen sobre ella durante 8 segundos al cambiar de canción. La posición y el tamaño se aplican al instante. Requiere proyección al cuadro y datos del iPhone.</string>
     <string name="settings_cluster_music_mode">Visibilidad de la portada</string>
@@ -953,10 +1038,15 @@
     <string name="connection_help_usb_device_not_iphone">Usa un cable de datos USB en el puerto de datos USB o de CarPlay del coche, desconecta otros dispositivos USB y desbloquea el iPhone.</string>
     <string name="car_hotspot_details_differ">Los ajustes del punto de acceso del coche no coinciden con los guardados en DiPlay</string>
     <string name="connection_help_car_hotspot_details_differ">En «Configuración de conexión», toca «Editar punto de acceso guardado», copia el nombre y la contraseña de los ajustes del punto de acceso del coche y reintenta.</string>
+    <string name="existing_wifi_needs_password">La Wi-Fi compartida necesita contraseña</string>
+    <string name="connection_help_existing_wifi_needs_password">El iPhone solo inicia CarPlay inalámbrico en una red Wi-Fi con contraseña. Introduce la contraseña WPA2 del router en «Configuración de conexión». Si el router no tiene ninguna, ponle una y vuelve a conectar el coche y el iPhone. Después, reintenta.</string>
     <string name="hotspot_interface_not_found">La interfaz del punto de acceso guardada en DiPlay no existe en este coche</string>
     <string name="connection_help_hotspot_interface_not_found">En «Configuración de conexión», toca «Editar punto de acceso guardado», borra «Interfaz del punto de acceso (opcional)» y reintenta.</string>
+    <string name="settings_hotspot_interface_needed">El Android de este coche no tiene servicio Wi-Fi y DiPlay no encontró ninguna interfaz del punto de acceso</string>
+    <string name="settings_hotspot_interface_needed_help">En «Configuración de conexión», toca «Editar punto de acceso guardado», escribe la interfaz de red del punto de acceso del coche en «Interfaz del punto de acceso (opcional)» y reintenta.</string>
     <string name="connection_help_car_hotspot_off">Activa el punto de acceso del coche en la configuración del coche y reintenta.</string>
     <string name="last_connection_attempt">Último intento de conexión (%1$s): %2$s</string>
+    <string name="last_carplay_connection_problem">Última conexión de CarPlay (%1$s): %2$s</string>
     <string name="connection_help_hotspot">Comprueba que el punto de acceso del coche esté activo y que su nombre y contraseña coincidan con DiPlay. Si es posible, usa 5 GHz y reintenta.</string>
     <string name="connection_help_iphone_wifi">Mantén Wi-Fi y Bluetooth activos. Conecta el iPhone al punto de acceso del coche y activa la conexión automática. Reintenta o guarda un informe de diagnóstico.</string>
     <string name="connection_help_permissions">Concede a DiPlay los permisos necesarios de USB, dispositivos cercanos o ubicación en la unidad y reintenta.</string>
@@ -970,9 +1060,13 @@
     <string name="settings_mfi_target_description">Elige USB/CH341 solo si hay un adaptador de autenticación CH341 conectado a la unidad principal. Sin él, elige Local sin conexión. Se aplica en la próxima conexión.</string>
     <string name="settings_call_speakerphone">Llamadas por el altavoz</string>
     <string name="settings_call_speakerphone_description">Para un teléfono o una tableta Android usados como unidad principal: reproduce las llamadas de CarPlay por su altavoz en lugar del auricular y usa su micrófono manos libres. Déjalo desactivado en la unidad principal de un coche. Se aplica desde la próxima llamada.</string>
+    <string name="settings_call_media_output">Llamadas por la salida multimedia (experimental)</string>
+    <string name="settings_call_media_output_description">Para una unidad principal en la que la música suena pero las llamadas de CarPlay no: reproduce las llamadas como la música, sin el modo de llamada de Android, y graba con el micrófono normal. La cancelación de eco y la reducción de ruido de Android para llamadas no se ejecutan; si la otra persona oye eco, activa la cancelación de eco en llamadas. La llamada sigue el volumen multimedia. No tiene efecto mientras «Audio telefónico del coche en llamadas de CarPlay» está activado. Déjalo desactivado si las llamadas ya tienen sonido. Se aplica desde la próxima llamada.</string>
     <string name="settings_navigation_attenuation">Volumen de las indicaciones de navegación</string>
     <string name="settings_navigation_attenuation_value">%1$d dB</string>
     <string name="settings_navigation_attenuation_description">Reduce solo las indicaciones de navegación de CarPlay, sin cambiar música ni llamadas. Se aplica al instante; sigue funcionando el volumen de navegación de la unidad.</string>
+    <string name="settings_call_attenuation">Nivel de voz en llamadas</string>
+    <string name="settings_call_attenuation_description">Baja la voz de quien llama en las llamadas de CarPlay sin cambiar el volumen de llamadas del coche. Se aplica al instante, sea cual sea la salida que use la llamada. Déjalo en 0 dB salvo que tus llamadas suenen con ruido o poco claras. En un BYD Han (DiLink 3), la llamada sonó clara con unos -12 a -16 dB en una prueba de escucha.</string>
     <string name="settings_car_hotspot_control">Punto de acceso del coche</string>
     <string name="settings_auto_car_hotspot_system_description">Activa el punto de acceso guardado del coche al abrir DiPlay y antes de una conexión inalámbrica. DiPlay necesita el acceso de Android «Modificar ajustes del sistema»; no se requiere ADB. Para tener el punto de acceso tras un reinicio completo, activa también abrir DiPlay al arrancar el coche. El punto de acceso no se desactiva automáticamente.</string>
     <string name="settings_write_settings_granted">Acceso «Modificar ajustes del sistema»: permitido</string>
@@ -980,6 +1074,7 @@
     <string name="settings_write_settings_allow">Permitir acceso</string>
     <string name="settings_wifi_direct_scan_pause">Pausar la búsqueda de Wi-Fi del coche con CarPlay · requiere ADB</string>
     <string name="settings_wifi_direct_scan_pause_description">Con Wi-Fi Direct el coche busca redes Wi-Fi cada pocos segundos, y cada búsqueda hace que la música y el vídeo se corten. Con esta opción, DiPlay pausa la búsqueda mientras CarPlay está activo. Entonces el coche tampoco se conecta solo a una red conocida, como el punto de acceso de tu teléfono, hasta que CarPlay termina; puedes conectarte a mano en los ajustes de Wi-Fi del coche. Desactívala para que el coche se conecte solo. Se aplica en la próxima conexión.</string>
+    <string name="settings_car_hotspot_scan_pause_description">Algunas unidades mantienen su propio cliente Wi-Fi activo junto al punto de acceso del coche y buscan redes con regularidad; cada búsqueda corta brevemente la música. Con esta opción, DiPlay pausa esa búsqueda mientras CarPlay funciona, solo en esas unidades. El coche tampoco se conecta solo a una red conocida, como el punto de acceso de tu teléfono, hasta que CarPlay termine. Desactívala para que el coche se conecte automáticamente. Se aplica en la próxima conexión.</string>
     <string name="temporary_system_bars">Mostrar barras del sistema durante 5 segundos</string>
     <string name="temporary_system_bars_description">Opcional: desliza hacia arriba con el número de dedos configurado para abrir los ajustes de DiPlay y mostrar durante cinco segundos las barras ocultas del vehículo. Deslizar hacia abajo sigue abriendo los ajustes. Desactívalo si hay conflictos; algunos equipos pueden ignorarlo.</string>
     <string name="wheel_media_play_pause">Tecla reproducir/pausar del volante</string>
@@ -998,6 +1093,8 @@
     <string name="settings_launcher_bubble_unlocked">Posición liberada</string>
     <string name="settings_launcher_bubble_hold_to_lock">Mantén para fijar</string>
     <string name="settings_launcher_bubble_hold_to_unlock">Mantén para liberar</string>
+    <string name="settings_video_lifecycle_guard">Protección del ciclo del decodificador de vídeo (experimental)</string>
+    <string name="settings_video_lifecycle_guard_description">Procesa en serie el inicio y la liberación del decodificador de vídeo y aplaza solicitudes repetidas mientras una operación nativa está ocupada. No puede cancelar un controlador bloqueado. Desactivada por defecto; se aplica en la próxima conexión.</string>
 
     <string name="settings_hotspot_interface">Interfaz del punto de acceso (opcional)</string>
     <string name="settings_hotspot_interface_description">Solo para unidades que ejecutan su punto de acceso en una interfaz de red que Android no informa como punto de acceso Wi-Fi, por ejemplo eth0.3 en algunas unidades Geely, Lynk &amp; Co y otros Qualcomm. Déjalo vacío para encontrarla automáticamente.</string>
@@ -1089,4 +1186,17 @@
     <string name="settings_side_view_camera_log">Camera log</string>
     <string name="settings_turn_camera_capture_mark_left">Esta es la IZQUIERDA</string>
     <string name="settings_turn_camera_capture_mark_right">Esta es la DERECHA</string>
+    <string name="settings_fit_screen_shape">Ajustar a la muesca y las esquinas redondeadas</string>
+    <string name="settings_fit_screen_shape_description">Para un teléfono o una tableta usados como unidad principal. Aparta los botones y el dock de CarPlay de la muesca de la cámara y de las esquinas redondeadas; los mapas siguen llenando la pantalla. Una zona segura ajustada en el menú de la sesión tiene prioridad. Se aplica en la próxima conexión; activarlo durante una sesión puede reconectar CarPlay en cuanto vuelvas a él.</string>
+    <string name="settings_safe_area_fitted_summary">Zona segura: ajustada a la muesca y las esquinas, %1$d x %2$d en (%3$d, %4$d) dentro de %5$d x %6$d</string>
+    <string name="settings_wifi_direct_unavailable">No disponible</string>
+    <string name="settings_wifi_direct_unsupported_help">En «Configuración de conexión», elige «Punto de acceso integrado del coche» o «Wi-Fi existente / Misma LAN» y reintenta.</string>
+    <string name="wired_teardown_pending">La limpieza USB sigue en curso. Desconecta el iPhone, espera y pulsa «%1$s».</string>
+    <!-- Dashboard song: artist on the card, experimental persistent writer; ambient lighting: short beats -->
+    <string name="settings_cluster_song_artist">Mostrar el artista en la tarjeta de música del cuadro</string>
+    <string name="settings_cluster_song_artist_hint">Solo cambia la tarjeta de música del cuadro. La información multimedia de Android conserva el artista. Se aplica al instante.</string>
+    <string name="settings_cluster_song_worker">Escritor permanente del cuadro (experimental)</string>
+    <string name="settings_cluster_song_worker_hint">Mantiene un solo escritor activo por ADB en lugar de iniciar uno en cada actualización, y toma el ID de la fuente de música del propio software del coche. Pruébalo si la tarjeta de música no se actualiza; déjalo desactivado si ya funciona. Se aplica al instante.</string>
+    <string name="settings_ambient_short_beats">Conservar los pulsos cortos</string>
+    <string name="settings_ambient_short_beats_description">Un pulso que cae entre dos actualizaciones de las luces también llega a ellas. Las luces pueden latir más a menudo. Los cambios se aplican al guardar.</string>
 </resources>

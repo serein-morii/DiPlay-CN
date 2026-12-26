@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">Connection (experimental)</string>
+    <string name="settings_wireless_offer_all_addresses">Send the iPhone both IPv4 and IPv6 addresses (experimental)</string>
+    <string name="settings_wireless_offer_all_addresses_description">Wireless CarPlay normally gives the iPhone one address of this head unit, IPv4 or IPv6, and switches to the other after a failed attempt. With this on, DiPlay sends all the addresses it is listening on at the same time. This is not confirmed on any car yet: if wireless CarPlay stops connecting, turn it off. Applies at the next connection.</string>
+    <string name="settings_limit_control_connections">Limit connections to DiPlay (experimental)</string>
+    <string name="settings_limit_control_connections_description">Another device on the same network can open many idle connections to DiPlay and keep the iPhone out. With this on, DiPlay limits how many connections one device can hold and closes a connection that does not pair within 30 seconds. Not yet tested over USB. Turn it off if CarPlay stops connecting. Applies at the next connection.</string>
+</resources>

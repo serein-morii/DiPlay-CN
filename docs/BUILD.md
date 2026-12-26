@@ -79,6 +79,7 @@ The release application ID is `com.shihab.diplay`.
 The source APK contains no accessory identity unless you supply runtime authentication assets.
 Standalone CarPlay needs these assets to connect to an iPhone.
 Use the car-test procedure below for that purpose.
+The project does not supply these files; see [authentication for source builds](#authentication-for-source-builds).
 Tests generate synthetic identities at runtime.
 Keep test private keys outside Git.
 
@@ -105,6 +106,31 @@ Run the unit tests, lint checks, and main debug build:
 Check that Gradle reports `BUILD SUCCESSFUL`.
 For the complete CI procedure, see [the Android workflow](../.github/workflows/android.yml).
 That workflow also checks and builds the `home` and `maphost` applications.
+
+## Authentication for source builds
+
+The project does not send identity files to anyone, in public or in private.
+It has no provisioning process for source builds, forks or contributors.
+The pair in the release APK was recovered from public firmware.
+It is not an Apple-issued credential for DiPlay and is not relicensed as project source code.
+See [the project notices](THIRD_PARTY_NOTICES.md#experimental-authentication-data).
+
+A source build can use a USB/CH341 authentication adapter instead of identity files.
+This is an authentication coprocessor on a CH341 USB-to-I2C bridge.
+The project does not supply the adapter or recommend a source for it.
+
+1. Build the app with `:mobile:assembleDebug` and install it.
+2. Connect the adapter to the head unit. DiPlay looks for the USB ID `1a86:5512`.
+3. In DiPlay, open **Settings → Connection → Connection setup**.
+4. Set **MFI certificate & signing target** to **USB/CH341**.
+5. Connect the iPhone, and allow the Android USB permission prompt for the adapter.
+
+DiPlay then loads no identity files.
+Before step 4, a build without identity files reports that CarPlay authentication could not be loaded.
+If the adapter is absent, DiPlay waits for it and does not change to **Local offline**.
+The head unit must let an app open the adapter over USB.
+On one head unit, Android stopped listing the adapter after the first session until it was replugged ([#792](https://github.com/shihabal3amri/DiPlay/issues/792)).
+These steps follow the code. They have not been tried with a source build.
 
 ## Build a standalone car-test APK
 
@@ -177,6 +203,6 @@ The retired `build-beta.py` helper is no longer part of the build procedure.
 | Gradle cannot find the Android SDK | Set `ANDROID_HOME` or the `sdk.dir` value in `local.properties`. |
 | A required SDK or NDK package is absent | Install the listed package with SDK Manager. |
 | Java or Gradle JDK version is incorrect | Set the terminal JDK and Android Studio Gradle JDK to Java 25. |
-| Source APK cannot start standalone CarPlay | Supply runtime authentication assets. Use `:mobile:assembleStandaloneDebug`. |
+| Source APK cannot start standalone CarPlay | Supply runtime authentication assets. Use `:mobile:assembleStandaloneDebug`. Without these files, use a [USB/CH341 adapter](#authentication-for-source-builds). |
 | Standalone task reports missing authentication files | Check the external directory path and both required files. |
 | Android rejects an app update | Use the same application ID and signing key as the installed app. |

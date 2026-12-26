@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_vehicle_mute">Aracın sessize alması oynatmayı kontrol eder (deneysel)</string>
+    <string name="settings_vehicle_mute_hint">Medya sesi kapatıldığında duraklatır, ses açıldığında oynatır. Aramalar ve Siri önceliklidir. Hemen uygulanır.</string>
+</resources>

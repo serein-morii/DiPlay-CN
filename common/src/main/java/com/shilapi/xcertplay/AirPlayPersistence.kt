@@ -1,6 +1,7 @@
 package com.shilapi.xcertplay
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import com.shilapi.xcertplay.airplay.AirPlayDisplaySettings
 import com.shilapi.xcertplay.airplay.AirPlayPhysicalSizeBasis
@@ -20,6 +21,7 @@ import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
 import com.shilapi.xcertplay.network.WifiP2pChannels
 import com.shilapi.xcertplay.transport.LockdownPairRecord
 import java.io.File
+import java.security.MessageDigest
 
 /** SharedPreferences persistence for the accessory identity and paired controllers. */
 object AirPlayPersistence {
@@ -30,18 +32,17 @@ object AirPlayPersistence {
     private const val KEY_IDENT_PUBLIC = "identity_public"
     private const val KEY_PAIRING_ID = "pairing_id"
     private const val KEY_PAIRING_IDS = "pairing_ids"
-    private const val KEY_LOCKDOWN_HOST_ID = "lockdown_host_id"
-    private const val KEY_LOCKDOWN_SYSTEM_BUID = "lockdown_system_buid"
-    private const val KEY_LOCKDOWN_WIFI_MAC = "lockdown_wifi_mac"
-    private const val KEY_LOCKDOWN_DEVICE_PUBLIC = "lockdown_device_public"
-    private const val KEY_LOCKDOWN_DEVICE_CERT = "lockdown_device_cert"
-    private const val KEY_LOCKDOWN_HOST_PRIVATE = "lockdown_host_private"
-    private const val KEY_LOCKDOWN_HOST_CERT = "lockdown_host_cert"
-    private const val KEY_LOCKDOWN_ROOT_PRIVATE = "lockdown_root_private"
-    private const val KEY_LOCKDOWN_ROOT_CERT = "lockdown_root_cert"
+    private const val KEY_LOCKDOWN_RECORD_IDS = "lockdown_record_ids"
+    private const val MAX_LOCKDOWN_RECORDS = 8
+    /** Stored per iPhone as `lockdown.<id>.<field>`. Older builds kept one record as `lockdown_<field>`. */
+    private val LOCKDOWN_RECORD_FIELDS = listOf(
+        "host_id", "system_buid", "wifi_mac", "device_public", "device_cert",
+        "host_private", "host_cert", "root_private", "root_cert",
+    )
     private const val KEY_DISPLAY_SCALE_TENTHS = "display_scale_tenths"
     private const val KEY_UI_SCALE_PERCENT = "ui_scale_percent"
     private const val KEY_HEVC_ENABLED = "hevc_enabled"
+    private const val KEY_VIDEO_USE_IPHONE_NETWORK = "video_use_iphone_network"
     private const val KEY_HEVC_SOFTWARE_DECODER = "hevc_software_decoder"
     private const val KEY_ADVANCED_AUDIO_CHANNEL_MAPPING = "advanced_audio_channel_mapping"
     private const val KEY_AUDIO_FOCUS_ENABLED = "audio_focus_enabled"
@@ -51,12 +52,14 @@ object AirPlayPersistence {
     private const val KEY_MEDIA_AUDIO_CHANNEL = "media_audio_channel"
     private const val KEY_NAVIGATION_AUDIO_CHANNEL = "navigation_audio_channel"
     private const val KEY_NAVIGATION_AUDIO_ATTENUATION = "navigation_audio_attenuation_db"
+    private const val KEY_CALL_AUDIO_ATTENUATION = "call_audio_attenuation_db"
     private const val KEY_NAVIGATION_STREAM_TYPE = "navigation_stream_type"
     private const val KEY_WIRELESS_ENABLED = "wireless_enabled"
     private const val KEY_WIRELESS_HOTSPOT_MODE = "wireless_hotspot_mode"
     private const val KEY_WIFI_P2P_PREFERRED_CHANNEL = "wifi_p2p_preferred_channel"
     /** Read by CarPlayController in the shared module under the same name. */
     const val KEY_WIFI_DIRECT_SCAN_PAUSE = "wifi_direct_scan_pause"
+    private const val KEY_WIRELESS_OFFER_ALL_ADDRESSES = "wireless_offer_all_addresses"
     private const val KEY_MANUAL_HOTSPOT_SSID = "manual_hotspot_ssid"
     private const val KEY_MANUAL_HOTSPOT_PASSPHRASE = "manual_hotspot_passphrase"
     private const val KEY_MANUAL_HOTSPOT_BAND = "manual_hotspot_band"
@@ -67,6 +70,7 @@ object AirPlayPersistence {
     private const val KEY_MANUFACTURER = "manufacturer"
     private const val KEY_MODEL = "model"
     private const val KEY_OEM_LABEL = "oem_label"
+    private const val KEY_CAR_BRAND = "car_brand_badge"
     private const val KEY_APP_APPEARANCE = "app_appearance"
     private const val KEY_CARPLAY_NIGHT_MODE = "carplay_night_mode"
     private const val KEY_CARPLAY_NIGHT_START = "carplay_night_start_minute"
@@ -78,15 +82,27 @@ object AirPlayPersistence {
     private const val KEY_MAIN_BUFFERED_AUDIO = "main_buffered_audio"
     private const val KEY_SPEECH_WITHOUT_8_16_KHZ = "speech_without_8_16_khz"
     private const val KEY_CALL_AT_CALL_RATE = "call_at_call_rate"
+    private const val KEY_WHEEL_LONG_PRESS_SEEK = "wheel_long_press_seek"
+    private const val KEY_DECLARE_AUTOMATIC_APPEARANCE = "declare_automatic_appearance"
+    private const val KEY_LIMIT_CONTROL_CONNECTIONS = "limit_control_connections"
     private const val KEY_CAR_BLUETOOTH_AUDIO = "car_bluetooth_audio"
     private const val KEY_MEDIA_OVER_BLUETOOTH = "media_over_bluetooth"
+    private const val KEY_CAR_BLUETOOTH_MUSIC_FOCUS = "car_bluetooth_music_focus"
+    /** Read by CarPlayController under the same name. */
+    private const val KEY_CAR_MUSIC_LINK_DROP = "car_music_link_drop"
     private const val KEY_CALL_ECHO_CANCELLATION = "call_echo_cancellation"
     private const val KEY_CALL_VOICE_FILTER = "call_voice_filter"
     private const val KEY_CALL_SPEAKERPHONE = "call_speakerphone"
+    private const val KEY_CALL_MEDIA_OUTPUT = "call_media_output"
     private const val KEY_SMOOTH_VIDEO = "smooth_video"
     private const val KEY_MTK_DECODER_TUNING = "mtk_decoder_tuning"
+    private const val KEY_WEAK_DEVICE_MODE = "weak_device_mode"
+    private const val KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT = "weak_device_prev_display_scale_percent"
+    private const val KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT = "weak_device_prev_direct_video_output"
+    private const val KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS = "weak_device_prev_wireless_music_buffer_millis"
     private const val KEY_DIRECT_VIDEO_OUTPUT = "direct_video_output"
     private const val KEY_LOW_LATENCY_DECODER = "low_latency_decoder"
+    private const val KEY_VIDEO_LIFECYCLE_GUARD = "video_lifecycle_guard"
     private const val KEY_FPS_COUNTER = "fps_counter"
     private const val KEY_CLUSTER_MAP = "cluster_map_enabled"
 
@@ -129,11 +145,13 @@ object AirPlayPersistence {
     private const val KEY_SAFE_AREA_DRAW_OUTSIDE = "safe_area_draw_outside"
     private const val KEY_MAIN_DISPLAY_DISABLE_SAFE_AREA = "main_display_disable_safe_area"
     private const val KEY_BLACK_CORNER_RADIUS = "black_corner_radius_dp"
+    private const val KEY_FIT_SCREEN_SHAPE = "fit_screen_shape"
     private const val KEY_ADAPT_PIP_RESOLUTION = "adapt_pip_resolution"
     private const val KEY_AUTO_START_ON_BOOT = "auto_start_on_boot"
     private const val KEY_BT_SUSPEND_DURING_CARPLAY = "bt_suspend_during_carplay"
     private const val KEY_HIDE_BYD_CALL_POPUP = "hide_byd_call_popup"
     private const val KEY_BT_SUSPEND_DELAY = "bt_suspend_delay_seconds"
+    private const val KEY_BLUETOOTH_AUTO_ON = "bluetooth_auto_on"
     private const val KEY_LOCATION_REPORTING_ENABLED = "location_reporting_enabled"
     private const val KEY_EXTERNAL_CONTROLLER = "external_controller"
     private const val KEY_USB_CHARGING_CURRENT = "usb_charging_current"
@@ -147,6 +165,7 @@ object AirPlayPersistence {
     const val DEFAULT_MANUFACTURER = "DiPlay"
     const val DEFAULT_MODEL = "DiPlay"
     const val DEFAULT_OEM_LABEL = "BYD"
+    const val DEFAULT_CAR_BRAND = "default"
     const val DEFAULT_MFI_I2C_PATH = "/dev/i2c-1"
 
     fun loadAmbientDelaySeconds(context: Context): Int =
@@ -208,6 +227,15 @@ object AirPlayPersistence {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(KEY_HEVC_ENABLED, false)
 
+    fun loadVideoUseIphoneNetwork(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_VIDEO_USE_IPHONE_NETWORK, false)
+
+    fun saveVideoUseIphoneNetwork(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_VIDEO_USE_IPHONE_NETWORK, enabled).apply()
+    }
+
     fun loadUiScalePercent(context: Context): Int = CarPlayUiScale.sanitize(
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt(KEY_UI_SCALE_PERCENT, CarPlayUiScale.DEFAULT),
@@ -244,13 +272,20 @@ object AirPlayPersistence {
             .apply()
     }
 
+    // Legacy key: routing moved to navigation_audio_channel in #64 (v0.2.8); the only live consumer
+    // is loadNavigationAudioChannel(), which inherits this value when the new key is absent and
+    // clamps out-of-range imports to 0. loadNavigationStreamType() feeds unused plumbing and
+    // saveNavigationStreamType() has no production caller, but backup imports write this key
+    // directly, so both ends validate against AUDIO_CHANNELS. The two readers fall back differently
+    // (14 here, 0 on the inheritance path); writes clamp to 0 to match the latter, not 14.
     fun loadNavigationStreamType(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt(KEY_NAVIGATION_STREAM_TYPE, 14)
+            .takeIf { it in AUDIO_CHANNELS } ?: 14
 
     fun saveNavigationStreamType(context: Context, streamType: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt(KEY_NAVIGATION_STREAM_TYPE, streamType)
+            .putInt(KEY_NAVIGATION_STREAM_TYPE, streamType.takeIf { it in AUDIO_CHANNELS } ?: 0)
             .apply()
     }
 
@@ -333,6 +368,19 @@ object AirPlayPersistence {
             .apply()
     }
 
+    fun loadCallAudioAttenuationDb(context: Context): Int =
+        com.shilapi.xcertplay.media.NavigationAudioGain.clamp(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_CALL_AUDIO_ATTENUATION, 0),
+        )
+
+    fun saveCallAudioAttenuationDb(context: Context, db: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_CALL_AUDIO_ATTENUATION,
+                com.shilapi.xcertplay.media.NavigationAudioGain.clamp(db))
+            .apply()
+    }
+
     /** Applies a nonzero setup-guide default only when no current or legacy choice exists. */
     fun applySetupNavigationAudioChannelDefault(context: Context, channel: Int): Boolean {
         if (channel !in AUDIO_CHANNELS || channel == 0) return false
@@ -342,6 +390,15 @@ object AirPlayPersistence {
             .putInt(KEY_NAVIGATION_AUDIO_CHANNEL, channel)
             .apply()
         return true
+    }
+
+    fun loadVehicleMediaMutePauseEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("vehicle_media_mute_pause_enabled", false)
+
+    fun saveVehicleMediaMutePauseEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("vehicle_media_mute_pause_enabled", enabled).apply()
     }
 
     fun loadWirelessEnabled(context: Context): Boolean =
@@ -436,6 +493,19 @@ object AirPlayPersistence {
     fun saveWifiDirectScanPause(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_WIFI_DIRECT_SCAN_PAUSE, enabled).apply()
+    }
+
+    /**
+     * Wireless StartSession offers the iPhone every address DiPlay listens on, not one family per attempt.
+     * Off by default and experimental: how an iPhone chooses among several addresses is not confirmed on a
+     * car. Applies at reconnect.
+     */
+    fun loadWirelessOfferAllAddresses(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_WIRELESS_OFFER_ALL_ADDRESSES, false)
+
+    fun saveWirelessOfferAllAddresses(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_WIRELESS_OFFER_ALL_ADDRESSES, enabled).apply()
     }
 
     fun loadExistingWifiSsid(context: Context): String =
@@ -584,6 +654,16 @@ object AirPlayPersistence {
             .putInt(KEY_BT_SUSPEND_DELAY, if (seconds in listOf(5, 10, 15, 30)) seconds else 10).apply()
     }
 
+    /** Turn Android Bluetooth on when DiPlay opens or wireless CarPlay starts (#918); CarPlayController reads it too. */
+    fun loadBluetoothAutoOn(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_BLUETOOTH_AUTO_ON, false)
+
+    fun saveBluetoothAutoOn(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_BLUETOOTH_AUTO_ON, enabled).apply()
+    }
+
     /** Keys from a paired keyboard, remote or rotary controller drive CarPlay's knob alongside touch. */
     fun loadExternalController(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_EXTERNAL_CONTROLLER, false)
@@ -645,6 +725,22 @@ object AirPlayPersistence {
     fun saveOemLabel(context: Context, oemLabel: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY_OEM_LABEL, oemLabel)
+            .apply()
+    }
+
+    /**
+     * BYD-series badge preset shown in CarPlay: "default" uses the packaged BYD icon, any other value
+     * maps to a matching res/raw icon. A custom gallery image (see [loadCustomAirPlayIconFile]) still
+     * takes priority over this preset.
+     */
+    fun loadCarBrand(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_CAR_BRAND, DEFAULT_CAR_BRAND)
+            .orEmpty().ifBlank { DEFAULT_CAR_BRAND }
+
+    fun saveCarBrand(context: Context, brand: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_CAR_BRAND, brand)
             .apply()
     }
 
@@ -735,6 +831,43 @@ object AirPlayPersistence {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CALL_AT_CALL_RATE, enabled).apply()
     }
 
+    /**
+     * DiLink 3's wheel long press seeks: Fast Forward and Rewind declared to the iPhone (#1190). Experimental;
+     * the declaration applies at reconnect.
+     */
+    fun loadWheelLongPressSeek(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_WHEEL_LONG_PRESS_SEEK, false)
+
+    fun saveWheelLongPressSeek(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_WHEEL_LONG_PRESS_SEEK, enabled).apply()
+    }
+
+    /**
+     * Declare automatic UI and map appearance on every display in /info. On by default, as every release since
+     * 0.2.16 did for all cars (#346); a driver can turn it off where CarPlay does not follow the day/night mode
+     * (#1159). Experimental, applies at reconnect.
+     */
+    fun loadDeclareAutomaticAppearance(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DECLARE_AUTOMATIC_APPEARANCE, true)
+
+    fun saveDeclareAutomaticAppearance(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_DECLARE_AUTOMATIC_APPEARANCE, enabled).apply()
+    }
+
+    /**
+     * Bound the connections the AirPlay listener keeps and close one that does not pair in time
+     * ([com.shilapi.xcertplay.airplay.AirPlayConfig.limitControlConnections]). Off by default: it has
+     * not run on a car over USB yet, and over Wi-Fi only together with other changes. Experimental, applies at reconnect.
+     */
+    fun loadLimitControlConnections(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LIMIT_CONTROL_CONNECTIONS, false)
+
+    fun saveLimitControlConnections(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_LIMIT_CONTROL_CONNECTIONS, enabled).apply()
+    }
+
     /** Offer no CarPlay audio, so the iPhone keeps audio on its Bluetooth link with the car; applies at reconnect. */
     fun loadCarBluetoothAudio(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_BLUETOOTH_AUDIO, false)
@@ -749,6 +882,26 @@ object AirPlayPersistence {
 
     fun saveMediaOverBluetooth(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_MEDIA_OVER_BLUETOOTH, enabled).apply()
+    }
+
+    /**
+     * With car Bluetooth audio on, ask the car's Bluetooth player to take audio focus back when the iPhone plays (#1450).
+     * Read at each use, so a change applies without reconnecting.
+     */
+    fun loadCarBluetoothMusicFocus(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_BLUETOOTH_MUSIC_FOCUS, false)
+
+    fun saveCarBluetoothMusicFocus(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_CAR_BLUETOOTH_MUSIC_FOCUS, enabled).apply()
+    }
+
+    /** Drop the car's own Bluetooth music link to the session's iPhone while CarPlay runs (#1343); applies at reconnect. */
+    fun loadCarMusicLinkDrop(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_MUSIC_LINK_DROP, false)
+
+    fun saveCarMusicLinkDrop(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAR_MUSIC_LINK_DROP, enabled).apply()
     }
 
     fun loadSmoothVideo(context: Context): Boolean =
@@ -767,6 +920,73 @@ object AirPlayPersistence {
             .putBoolean(KEY_MTK_DECODER_TUNING, enabled).apply()
     }
 
+    /** One switch for slow head units; see WeakDeviceProfile. The previous values live under their own keys. */
+    fun loadWeakDeviceMode(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_WEAK_DEVICE_MODE, false)
+
+    fun saveWeakDeviceMode(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_WEAK_DEVICE_MODE, enabled).apply()
+    }
+
+    /** The values in force before the mode was last turned on, or null when none were saved. */
+    fun loadWeakDevicePrevious(context: Context): WeakDeviceProfile.Snapshot? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val keys = listOf(
+            KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT,
+            KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT,
+            KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS,
+        )
+        if (keys.any { !prefs.contains(it) }) return null
+        return WeakDeviceProfile.Snapshot(
+            displayScalePercent = prefs.getInt(KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT, 100),
+            directVideoOutput = prefs.getBoolean(KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT, false),
+            wirelessMusicBufferMillis = prefs.getInt(KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS, 300),
+        )
+    }
+
+    fun saveWeakDevicePrevious(context: Context, snapshot: WeakDeviceProfile.Snapshot) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT, snapshot.displayScalePercent)
+            .putBoolean(KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT, snapshot.directVideoOutput)
+            .putInt(KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS, snapshot.wirelessMusicBufferMillis)
+            .apply()
+    }
+
+    fun clearWeakDevicePrevious(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove(KEY_WEAK_DEVICE_PREV_DISPLAY_SCALE_PERCENT)
+            .remove(KEY_WEAK_DEVICE_PREV_DIRECT_VIDEO_OUTPUT)
+            .remove(KEY_WEAK_DEVICE_PREV_WIRELESS_MUSIC_BUFFER_MILLIS)
+            .apply()
+    }
+
+    /** Applies the weak head-unit profile, saving the current values first so they can be restored. */
+    fun applyWeakDeviceProfile(context: Context) {
+        saveWeakDevicePrevious(context, WeakDeviceProfile.Snapshot(
+            displayScalePercent = loadDisplayScalePercent(context),
+            directVideoOutput = loadDirectVideoOutput(context),
+            wirelessMusicBufferMillis = loadMediaBufferMillis(context, wireless = true),
+        ))
+        val targets = WeakDeviceProfile.targets()
+        // A slower unit may already run below 75%: the mode must never raise
+        // the resolution it claims to lower.
+        saveDisplayScalePercent(context, minOf(loadDisplayScalePercent(context), targets.displayScalePercent))
+        saveDirectVideoOutput(context, targets.directVideoOutput)
+        saveMediaBufferMillis(context, wireless = true, targets.wirelessMusicBufferMillis)
+        saveWeakDeviceMode(context, true)
+    }
+
+    /** Restores the values saved when the profile was applied, or the factory defaults. */
+    fun restoreWeakDeviceProfile(context: Context) {
+        val previous = loadWeakDevicePrevious(context) ?: WeakDeviceProfile.defaults()
+        saveDisplayScalePercent(context, previous.displayScalePercent)
+        saveDirectVideoOutput(context, previous.directVideoOutput)
+        saveMediaBufferMillis(context, wireless = true, previous.wirelessMusicBufferMillis)
+        clearWeakDevicePrevious(context)
+        saveWeakDeviceMode(context, false)
+    }
+
     fun loadDirectVideoOutput(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DIRECT_VIDEO_OUTPUT, false)
 
@@ -779,6 +999,14 @@ object AirPlayPersistence {
 
     fun saveFpsCounter(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_FPS_COUNTER, enabled).apply()
+    }
+
+    /** Video decoder lifecycle guard (Advanced → Media): off by default, read when a connection starts. */
+    fun loadVideoLifecycleGuard(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_VIDEO_LIFECYCLE_GUARD, false)
+
+    fun saveVideoLifecycleGuard(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_VIDEO_LIFECYCLE_GUARD, enabled).apply()
     }
 
     fun loadLowLatencyDecoder(context: Context): Boolean =
@@ -825,6 +1053,13 @@ object AirPlayPersistence {
 
     fun saveCallSpeakerphone(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CALL_SPEAKERPHONE, enabled).apply()
+    }
+
+    fun loadCallMediaOutput(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CALL_MEDIA_OUTPUT, false)
+
+    fun saveCallMediaOutput(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CALL_MEDIA_OUTPUT, enabled).apply()
     }
 
     fun saveFps(context: Context, fps: Int) {
@@ -1494,6 +1729,17 @@ object AirPlayPersistence {
             .putInt(KEY_BLACK_CORNER_RADIUS, value).apply()
     }
 
+    /** Off by default: fits CarPlay's safe area around a phone or tablet's notch and rounded corners. */
+    fun loadFitScreenShape(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_FIT_SCREEN_SHAPE, false)
+
+    fun saveFitScreenShape(context: Context, fit: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_FIT_SCREEN_SHAPE, fit)
+            .apply()
+    }
+
     fun loadSafeAreaRect(context: Context, widthPixels: Int, heightPixels: Int): SafeAreaRect? {
         require(widthPixels > 0 && heightPixels > 0) { "Activity dimensions must be positive" }
         return SafeAreaCodec.decode(
@@ -1584,61 +1830,100 @@ object AirPlayPersistence {
             .apply()
     }
 
-    fun loadLockdownRecord(context: Context): LockdownPairRecord? {
+    /**
+     * Wired pair records, one per iPhone under a fingerprint of its DevicePublicKey, so that two
+     * drivers' iPhones never replace each other's trust. The ids are kept newest first and only the
+     * [MAX_LOCKDOWN_RECORDS] most recently saved records stay.
+     */
+    fun loadLockdownRecord(context: Context, devicePublicKeyPem: ByteArray): LockdownPairRecord? {
+        val prefs = lockdownPrefs(context)
+        val id = lockdownRecordId(devicePublicKeyPem)
+        if (id !in lockdownRecordIds(prefs)) return null
+        return readLockdownRecord(prefs) { field -> "lockdown.$id.$field" }
+    }
+
+    /** The most recently saved record: what releases up to 0.2.22 offered every iPhone. */
+    fun loadNewestLockdownRecord(context: Context): LockdownPairRecord? {
+        val prefs = lockdownPrefs(context)
+        val id = lockdownRecordIds(prefs).firstOrNull() ?: return null
+        return readLockdownRecord(prefs) { field -> "lockdown.$id.$field" }
+    }
+
+    fun saveLockdownRecord(context: Context, record: LockdownPairRecord) {
+        saveLockdownRecord(lockdownPrefs(context), record)
+    }
+
+    fun clearLockdownRecord(context: Context, devicePublicKeyPem: ByteArray) {
+        val prefs = lockdownPrefs(context)
+        val id = lockdownRecordId(devicePublicKeyPem)
+        val editor = prefs.edit()
+        removeLockdownRecord(editor, id)
+        editor.putString(KEY_LOCKDOWN_RECORD_IDS, (lockdownRecordIds(prefs) - id).joinToString(",")).apply()
+    }
+
+    /**
+     * Moves the single record of older builds under its iPhone's id. It is saved before the flat
+     * keys go, so a crash in between only repeats the move.
+     */
+    private fun lockdownPrefs(context: Context): SharedPreferences {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val hostId = prefs.getString(KEY_LOCKDOWN_HOST_ID, null) ?: return null
-        val systemBuid = prefs.getString(KEY_LOCKDOWN_SYSTEM_BUID, null) ?: return null
-        val wifiMac = prefs.getString(KEY_LOCKDOWN_WIFI_MAC, null) ?: return null
-        val devicePublic = prefs.getString(KEY_LOCKDOWN_DEVICE_PUBLIC, null) ?: return null
-        val deviceCert = prefs.getString(KEY_LOCKDOWN_DEVICE_CERT, null) ?: return null
-        val hostPrivate = prefs.getString(KEY_LOCKDOWN_HOST_PRIVATE, null) ?: return null
-        val hostCert = prefs.getString(KEY_LOCKDOWN_HOST_CERT, null) ?: return null
-        val rootPrivate = prefs.getString(KEY_LOCKDOWN_ROOT_PRIVATE, null) ?: return null
-        val rootCert = prefs.getString(KEY_LOCKDOWN_ROOT_CERT, null) ?: return null
+        if (LOCKDOWN_RECORD_FIELDS.none { prefs.contains("lockdown_$it") }) return prefs
+        readLockdownRecord(prefs) { field -> "lockdown_$field" }?.let { saveLockdownRecord(prefs, it) }
+        val editor = prefs.edit()
+        LOCKDOWN_RECORD_FIELDS.forEach { editor.remove("lockdown_$it") }
+        editor.apply()
+        return prefs
+    }
+
+    private fun saveLockdownRecord(prefs: SharedPreferences, record: LockdownPairRecord) {
+        val id = lockdownRecordId(record.devicePublicKeyPem)
+        val ids = listOf(id) + (lockdownRecordIds(prefs) - id)
+        val editor = prefs.edit()
+        ids.drop(MAX_LOCKDOWN_RECORDS).forEach { removeLockdownRecord(editor, it) }
+        fun key(field: String) = "lockdown.$id.$field"
+        editor
+            .putString(key("host_id"), record.hostId)
+            .putString(key("system_buid"), record.systemBuid)
+            .putString(key("wifi_mac"), record.wifiMacAddress)
+            .putString(key("device_public"), record.devicePublicKeyPem.toHex())
+            .putString(key("device_cert"), record.deviceCertificatePem.toHex())
+            .putString(key("host_private"), record.hostPrivateKeyPem.toHex())
+            .putString(key("host_cert"), record.hostCertificatePem.toHex())
+            .putString(key("root_private"), record.rootPrivateKeyPem.toHex())
+            .putString(key("root_cert"), record.rootCertificatePem.toHex())
+            .putString(KEY_LOCKDOWN_RECORD_IDS, ids.take(MAX_LOCKDOWN_RECORDS).joinToString(","))
+            .apply()
+    }
+
+    private fun readLockdownRecord(prefs: SharedPreferences, key: (String) -> String): LockdownPairRecord? {
+        val values = LOCKDOWN_RECORD_FIELDS.associateWith { prefs.getString(key(it), null) ?: return null }
         return try {
             LockdownPairRecord.restore(
-                hostId = hostId,
-                systemBuid = systemBuid,
-                wifiMacAddress = wifiMac,
-                devicePublicKeyPem = devicePublic.decodeHex(),
-                deviceCertificatePem = deviceCert.decodeHex(),
-                hostPrivateKeyPem = hostPrivate.decodeHex(),
-                hostCertificatePem = hostCert.decodeHex(),
-                rootPrivateKeyPem = rootPrivate.decodeHex(),
-                rootCertificatePem = rootCert.decodeHex(),
+                hostId = values.getValue("host_id"),
+                systemBuid = values.getValue("system_buid"),
+                wifiMacAddress = values.getValue("wifi_mac"),
+                devicePublicKeyPem = values.getValue("device_public").decodeHex(),
+                deviceCertificatePem = values.getValue("device_cert").decodeHex(),
+                hostPrivateKeyPem = values.getValue("host_private").decodeHex(),
+                hostCertificatePem = values.getValue("host_cert").decodeHex(),
+                rootPrivateKeyPem = values.getValue("root_private").decodeHex(),
+                rootCertificatePem = values.getValue("root_cert").decodeHex(),
             )
         } catch (_: Exception) {
             null
         }
     }
 
-    fun saveLockdownRecord(context: Context, record: LockdownPairRecord) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_LOCKDOWN_HOST_ID, record.hostId)
-            .putString(KEY_LOCKDOWN_SYSTEM_BUID, record.systemBuid)
-            .putString(KEY_LOCKDOWN_WIFI_MAC, record.wifiMacAddress)
-            .putString(KEY_LOCKDOWN_DEVICE_PUBLIC, record.devicePublicKeyPem.toHex())
-            .putString(KEY_LOCKDOWN_DEVICE_CERT, record.deviceCertificatePem.toHex())
-            .putString(KEY_LOCKDOWN_HOST_PRIVATE, record.hostPrivateKeyPem.toHex())
-            .putString(KEY_LOCKDOWN_HOST_CERT, record.hostCertificatePem.toHex())
-            .putString(KEY_LOCKDOWN_ROOT_PRIVATE, record.rootPrivateKeyPem.toHex())
-            .putString(KEY_LOCKDOWN_ROOT_CERT, record.rootCertificatePem.toHex())
-            .apply()
+    private fun removeLockdownRecord(editor: SharedPreferences.Editor, id: String) {
+        LOCKDOWN_RECORD_FIELDS.forEach { editor.remove("lockdown.$id.$it") }
     }
 
-    fun clearLockdownRecord(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .remove(KEY_LOCKDOWN_HOST_ID)
-            .remove(KEY_LOCKDOWN_SYSTEM_BUID)
-            .remove(KEY_LOCKDOWN_WIFI_MAC)
-            .remove(KEY_LOCKDOWN_DEVICE_PUBLIC)
-            .remove(KEY_LOCKDOWN_DEVICE_CERT)
-            .remove(KEY_LOCKDOWN_HOST_PRIVATE)
-            .remove(KEY_LOCKDOWN_HOST_CERT)
-            .remove(KEY_LOCKDOWN_ROOT_PRIVATE)
-            .remove(KEY_LOCKDOWN_ROOT_CERT)
-            .apply()
-    }
+    /** Newest first. */
+    private fun lockdownRecordIds(prefs: SharedPreferences): List<String> =
+        prefs.getString(KEY_LOCKDOWN_RECORD_IDS, null)?.split(',')?.filter(String::isNotEmpty) ?: emptyList()
+
+    private fun lockdownRecordId(devicePublicKeyPem: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(devicePublicKeyPem).toHex()
 
     /** Compatibility view: the legacy boolean is simply "the mode is not Off". */
     fun loadClusterSmallWindowMarker(context: Context): Boolean =

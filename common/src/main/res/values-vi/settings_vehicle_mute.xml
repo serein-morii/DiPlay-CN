@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_vehicle_mute">Tắt tiếng trên xe điều khiển phát nhạc (thử nghiệm)</string>
+    <string name="settings_vehicle_mute_hint">Tạm dừng khi âm thanh đa phương tiện bị tắt tiếng, phát lại khi bật tiếng. Cuộc gọi và Siri được ưu tiên. Áp dụng ngay.</string>
+</resources>

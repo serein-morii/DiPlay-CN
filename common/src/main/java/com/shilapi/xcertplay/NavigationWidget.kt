@@ -139,9 +139,11 @@ internal object NavigationWidgetUpdater {
         else -> R.drawable.ic_maneuver_straight
     }
 
-    private fun distance(context: Context, meters: Long): String = when {
-        meters < 1_000 -> context.getString(R.string.widget_distance_meters, ((meters + 5) / 10 * 10).toInt())
-        meters < 10_000 -> context.getString(R.string.widget_distance_km_decimal, meters / 1000.0)
+    // Each form ends where its rounding would reach the next unit: 995 m is "1.0 km", not "1000 m",
+    // and 9,950 m is "10 km", not "10.0 km".
+    internal fun distance(context: Context, meters: Long): String = when {
+        meters < 995 -> context.getString(R.string.widget_distance_meters, ((meters + 5) / 10 * 10).toInt())
+        meters < 9_950 -> context.getString(R.string.widget_distance_km_decimal, meters / 1000.0)
         else -> context.getString(R.string.widget_distance_km, ((meters + 500) / 1000).toInt())
     }
 

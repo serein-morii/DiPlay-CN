@@ -23,6 +23,7 @@ import com.shilapi.xcertplay.hud.BydVehicleProbeOutcome
 import com.shilapi.xcertplay.transport.VehicleGear
 import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
 import com.shilapi.xcertplay.transport.VehicleStatusProvider
+import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +56,7 @@ class BydVehicleDataSettingsTest {
         shadowOf(context.packageManager).removePackage("com.byd.amapservice")
         context.getSharedPreferences("diplay_byd_outputs", 0).edit().clear().commit()
         context.getSharedPreferences("diplay_byd_vehicle_fields", 0).edit().clear().commit()
+        context.getSharedPreferences("diplay_last_problem", 0).edit().clear().commit()
         BydVehicleFieldStore.clearMemoryForTests()
     }
 
@@ -96,6 +98,41 @@ class BydVehicleDataSettingsTest {
         backend.run("diplay-adb-state")
         shadowOf(android.os.Looper.getMainLooper()).idle()
         assertEquals(activity.getString(R.string.adb_off), org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+    }
+
+    // #1180: after the driver fixes ADB, Check ADB access that reads the gear ends Home's "videos can't play" line.
+    @Test fun anAdbCheckThatReadsTheGearClearsTheVideoLine() {
+        BydOutputSettings.setVideoWhileParked(context, true)
+        LastConnectionProblem.videoGearUnreadable(context, LocalAdb.Access.NOT_APPROVED, replied = false)
+        openSettings()
+        texts().single { it.text == activity.getString(R.string.advanced_vehicle_data) }.performClick()
+
+        backend.checkResult = BydAdbAccess.Status(BydAdbAccess.State.READY, batteryPercent = 75.0, rangeKm = 450)
+        texts().single { it.text == activity.getString(R.string.check_adb_access) }.performClick()
+        backend.run("diplay-adb-state")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(VideoGearProblem.NOT_APPROVED, LastConnectionProblem.loadVideo(context)?.problem)
+
+        backend.checkResult = readableStatus()
+        texts().single { it.text == activity.getString(R.string.check_adb_access) }.performClick()
+        backend.run("diplay-adb-state")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(null, LastConnectionProblem.loadVideo(context))
+    }
+
+    @Test fun turningVideoWhileParkedOffAndOnDoesNotBringBackAStaleVideoLine() {
+        BydOutputSettings.setVideoWhileParked(context, true)
+        LastConnectionProblem.videoGearUnreadable(context, LocalAdb.Access.NOT_APPROVED, replied = false)
+        openSettings()
+        texts().single { it.text == activity.getString(R.string.advanced_vehicle_data) }.performClick()
+
+        vehicleSwitch(R.string.video_while_parked).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        vehicleSwitch(R.string.video_while_parked).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(BydOutputSettings.videoWhileParked(context))
+        assertEquals(null, LastConnectionProblem.loadVideo(context))
     }
 
     @Test fun anAdbCheckWithUsbDebuggingOnSaysTheNetworkDoesNotAnswer() {
@@ -197,6 +234,34 @@ class BydVehicleDataSettingsTest {
         assertEquals(1, backend.checkCalls)
         assertEquals(0, backend.probeCalls)
         assertEquals(saved, BydVehicleFieldStore.load(context))
+    }
+
+    // "Check ADB access" on the Permissions page holds the same turn as the hotspot switch.
+    @Test
+    @Config(shadows = [AdaptiveSettingsUiTest.HotspotSearchProbe::class])
+    fun automaticValidationWaitsForThePermissionsPageApprovalThenResumes() {
+        BydVehicleFieldStore.save(context, supportedCapabilities(BydVehicleFieldStore.firmwareKey()))
+        BydOutputSettings.setLegacyVehicleProbe(context, true)
+        backend.checkResult = readableStatus()
+        val probe = AdaptiveSettingsUiTest.HotspotSearchProbe
+        probe.answer = CountDownLatch(1)
+        controller = Robolectric.buildActivity(
+            DiPlayActivity::class.java,
+            Intent(context, DiPlayActivity::class.java).putExtra("page", "settings"),
+        )
+        try {
+            // As above, the approval is open before setup() can drain the validation posted by onCreate.
+            ReflectionHelpers.callInstanceMethod<Unit>(activity, "authorizeLocalAdb")
+            requireNotNull(controller).setup()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(backend.tasks.none { it.first == "diplay-byd13-auto-validate" })
+
+            probe.finish()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(1, backend.tasks.count { it.first == "diplay-byd13-auto-validate" })
+        } finally {
+            probe.finish()
+        }
     }
 
     @Test fun temporaryAdbFailureDoesNotHideSavedFunctionsOrClearSwitches() {

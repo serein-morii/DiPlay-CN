@@ -83,6 +83,16 @@ class BydAmapAdapterTest {
     }
 
     @Test
+    fun diLink3DistanceJustUnderTenKilometersIsShownInWholeKilometers() {
+        val text = BydDiLink3GuidanceText
+        assertEquals("9.9 km", text.distance(9_949))
+        // 9.95 km and more round to ten, which the cluster shows without a decimal, as it does from 10 km.
+        assertEquals("10 km", text.distance(9_950))
+        assertEquals("10 km", text.distance(9_999))
+        assertEquals("10 km", text.distance(10_000))
+    }
+
+    @Test
     fun clusterShowsTheWholeArrivalTimeAfterTrimmingAmapsWords() {
         val utc = java.util.TimeZone.getTimeZone("UTC")
         val eta = BydDiLink3GuidanceText.arrival(11L * 3_600_000 + 42 * 60_000, 7 * 60, utc, use24Hour = true)!!

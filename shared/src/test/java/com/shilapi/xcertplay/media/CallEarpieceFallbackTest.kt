@@ -67,7 +67,7 @@ class CallEarpieceFallbackTest {
         assertEquals(listOf("Audio: call routed to the earpiece; loudspeaker=true stream=$telephony"),
             diagnostics.filter { it.startsWith("Audio: call routed") })
 
-        sink.onMicrophoneStopped(telephony)
+        sink.stopMicrophoneAndWait(telephony)
         @Suppress("DEPRECATION")
         assertFalse(manager.isSpeakerphoneOn)
     }
@@ -88,7 +88,7 @@ class CallEarpieceFallbackTest {
         assertTrue(diagnostics.none { it.startsWith("Audio: call routed") })
     }
 
-    private fun startCall() = sink.onMicrophoneStarted(telephony, MicrophoneConfig(
+    private fun startCall() = sink.startMicrophoneAndWait(telephony, MicrophoneConfig(
         audioType = "telephony",
         sampleRate = 16_000,
         channels = 1,

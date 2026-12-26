@@ -135,6 +135,7 @@ class AudioStream(
                 val nonce = ByteArray(12).also { shortNonce.copyInto(it, 4) }
                 val sample = readU32Be(wire, 4)
 
+                val openStart = System.nanoTime()
                 val payload = try {
                     AirPlayCrypto.chachaOpen(key, nonce, sealed, aad)
                 } catch (error: Exception) {
@@ -151,8 +152,13 @@ class AudioStream(
                     stats.processed()
                     continue
                 }
+                stats.decrypted(System.nanoTime() - openStart, sealed.size)
                 val rtp = wire.copyOf(RTP_HEADER_LEN) + payload
                 val decryptedNumber = decryptedPackets.incrementAndGet()
+                if (decryptedNumber == 1) {
+                    // Each thread has its own cipher, so only here is it known which one the times above measure (#1177).
+                    onDiagnostic("Audio: decryption type=$streamType chacha=${AirPlayCrypto.chachaImplementation}")
+                }
                 if (decryptedNumber <= FIRST_PACKET_LOG_COUNT) {
                     android.util.Log.i(
                         TAG,

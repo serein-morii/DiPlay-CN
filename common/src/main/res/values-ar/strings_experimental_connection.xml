@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">الاتصال (تجريبي)</string>
+    <string name="settings_wireless_offer_all_addresses">إرسال عنواني IPv4 و IPv6 معًا إلى iPhone (تجريبي)</string>
+    <string name="settings_wireless_offer_all_addresses_description">عادةً يعطي CarPlay اللاسلكي iPhone عنوانًا واحدًا لوحدة القيادة هذه، IPv4 أو IPv6، ثم ينتقل إلى الآخر بعد محاولة فاشلة. عند تشغيل هذا الخيار يرسل DiPlay دفعةً واحدة كل العناوين التي يستقبل الاتصالات عليها. لم يُتحقَّق من هذا على أي سيارة بعد: إذا توقف CarPlay اللاسلكي عن الاتصال فأوقف هذا الخيار. يُطبَّق عند الاتصال التالي.</string>
+    <string name="settings_limit_control_connections">تقييد الاتصالات بـ DiPlay (تجريبي)</string>
+    <string name="settings_limit_control_connections_description">يستطيع جهاز آخر على الشبكة نفسها فتح اتصالات خاملة كثيرة بـ DiPlay ومنع iPhone من الاتصال. عند تشغيل هذا الخيار، يحدّ DiPlay من عدد الاتصالات التي يحتفظ بها الجهاز الواحد ويغلق أي اتصال لا يُكمل الإقران خلال 30 ثانية. لم يُختبر بعد عبر USB. أوقف هذا الخيار إذا توقف CarPlay عن الاتصال. يُطبَّق عند الاتصال التالي.</string>
+</resources>

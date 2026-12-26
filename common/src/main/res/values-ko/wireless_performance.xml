@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_performance">무선 성능 힌트 (실험 기능)</string>
+    <string name="settings_wireless_performance_description">무선 CarPlay 중에만 고성능 Wi-Fi와, Android 10 이상에서는 저지연 모드를 요청합니다. 전력 사용량이 늘 수 있으며 헤드 유닛이 이 요청을 무시할 수 있습니다. 기본값은 꺼짐입니다. 다음 연결부터 적용됩니다.</string>
+</resources>

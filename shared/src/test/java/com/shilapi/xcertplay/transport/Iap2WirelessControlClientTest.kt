@@ -46,8 +46,18 @@ class Iap2WirelessControlClientTest {
         assertFalse(diagnostic.contains("Jane"))
     }
 
-    @Test
-    fun accessoryWiFiConfigurationMatchesLiviVector() {
+    @Test fun aTransportIdentifierWithAnEmbeddedNulIsOnlyLoggedAsFailed() {
+        val body = Iap2ParameterList.of(
+            Iap2Parameter(0, "AA\u0000BB\u0000".encodeToByteArray()),
+        ).encode()
+        val frame = Iap2Frame(0x4e0e, body)
+        val diagnostic = Iap2WirelessControlClient.deviceTransportIdentifierDiagnostic(frame)
+        assertTrue(diagnostic, diagnostic.contains("decode=failed"))
+        assertFalse(diagnostic, diagnostic.contains("AA"))
+        assertFalse(diagnostic, diagnostic.contains("BB"))
+    }
+
+    @Test fun accessoryWiFiConfigurationMatchesLiviVector() {
         val frame = Iap2WirelessControlClient.accessoryWiFiConfiguration(endpoint())
 
         assertEquals(
@@ -173,11 +183,90 @@ class Iap2WirelessControlClientTest {
         assertArrayEquals(byteArrayOf(0), wireless.single { it.id == 4 }.payload)
     }
 
+    @Test fun startSessionEncodesMultipleIpAddresses() {
+        val dualStack = Iap2WirelessCarPlayEndpoint(
+            ssid = "DiPlay-Car",
+            passphrase = "password123",
+            channel = 36,
+            security = Iap2WirelessSecurity.WPA_WPA2,
+            ipAddresses = listOf("192.168.43.1", "fe80::1234"),
+            airPlayPort = 7000,
+            deviceIdentifier = "dev-1",
+            publicKey = "aabbcc",
+            sourceVersion = "1.0",
+        )
+        val start = parameters(Iap2WirelessControlClient.carPlayStartSession(dualStack).payload)
+        val wireless = parameters(start.single { it.id == 1 }.payload)
+        val ipParams = wireless.filter { it.id == 3 }
+        assertEquals(2, ipParams.size)
+        assertArrayEquals("192.168.43.1\u0000".encodeToByteArray(), ipParams[0].payload)
+        assertArrayEquals("fe80::1234\u0000".encodeToByteArray(), ipParams[1].payload)
+    }
+
     @Test fun securedSessionStillRejectsAnEmptyCredential() {
         assertThrows(IllegalArgumentException::class.java) {
             Iap2WirelessSessionParameters("Guest", "", 36, listOf("fe80::1234"), 2)
         }
     }
+
+    @Test fun repeatedCarPlayAvailabilityIsCappedAtMaximumStartSessionSends() {
+        val cap = Iap2WirelessControlClient.MAX_CARPLAY_START_SESSION_SENDS
+        val flood = cap * 4
+        val traces = mutableListOf<String>()
+        val progress = mutableListOf<String>()
+        var beforeStartSessionCalls = 0
+        var startSessionSentEvents = 0
+        val session = Iap2ControlClientTestHarness.scriptedSession(flood) { traces += it }
+        val result = Iap2WirelessControlClient(session, Iap2ControlClientTestHarness.fakeMfi()).run(
+            identification = identification(),
+            endpoint = endpoint(),
+            timeoutMillis = 500L, // bounded, so the scripted loop exits via TIMED_OUT
+            beforeStartSession = { beforeStartSessionCalls++ },
+            onStartSessionSent = { startSessionSentEvents++ },
+            onProgress = { progress += it },
+        )
+        // Actual 0x4301 writes, the send event and the beforeStartSession hook are all capped.
+        assertEquals(cap, traces.count { it.startsWith("IAP2 TX [test] 0x4301") })
+        assertEquals(cap, startSessionSentEvents)
+        assertEquals(cap, beforeStartSessionCalls)
+        assertEquals(cap, result.carPlayStartSessionsSent)
+        assertEquals(
+            flood - cap,
+            progress.count { "ignored: maximum CarPlay StartSession sends reached" in it },
+        )
+    }
+
+    @Test fun singleCarPlayAvailabilityStillSendsStartSession() {
+        val traces = mutableListOf<String>()
+        val progress = mutableListOf<String>()
+        var beforeStartSessionCalls = 0
+        var startSessionSentEvents = 0
+        val session = Iap2ControlClientTestHarness.scriptedSession(1) { traces += it }
+        val result = Iap2WirelessControlClient(session, Iap2ControlClientTestHarness.fakeMfi()).run(
+            identification = identification(),
+            endpoint = endpoint(),
+            timeoutMillis = 500L, // bounded, so the scripted loop exits via TIMED_OUT
+            beforeStartSession = { beforeStartSessionCalls++ },
+            onStartSessionSent = { startSessionSentEvents++ },
+            onProgress = { progress += it },
+        )
+        assertEquals(1, traces.count { it.startsWith("IAP2 TX [test] 0x4301") })
+        assertEquals(1, startSessionSentEvents)
+        assertEquals(1, beforeStartSessionCalls)
+        assertEquals(1, result.carPlayStartSessionsSent)
+        assertEquals(Iap2WirelessControlStage.CARPLAY_START_SENT, result.stage)
+        assertEquals(0, progress.count { "ignored: maximum CarPlay StartSession sends reached" in it })
+    }
+
+    private fun identification(): Iap2IdentificationConfig = Iap2IdentificationConfig(
+        name = "LIVI",
+        modelIdentifier = "LIVI",
+        manufacturer = "LIVI",
+        serialNumber = "0123456",
+        firmwareVersion = "1.0.0",
+        hardwareVersion = "1.0",
+        wireless = Iap2WirelessIdentification(bluetoothMac = "AA:BB:CC:DD:EE:FF", ssid = "LIVI"),
+    )
 
     private fun endpoint(ap: ByteArray? = null): Iap2WirelessCarPlayEndpoint = Iap2WirelessCarPlayEndpoint(
         ssid = "LIVI",

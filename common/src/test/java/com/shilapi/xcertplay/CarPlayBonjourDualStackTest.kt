@@ -93,6 +93,25 @@ class CarPlayBonjourDualStackTest {
         }
     }
 
+    // #294: an Android without a Wi-Fi service has no multicast lock to take, and discovery still has to start.
+    @Test fun publishesWithoutAWifiService() {
+        `when`(context.applicationContext).thenReturn(context)
+        assertNull(context.getSystemService(WifiManager::class.java))
+        val dns = mock(JmDNS::class.java)
+        `when`(dns.inetAddress).thenReturn(ipv4)
+        mockStatic(JmDNS::class.java).use { factory ->
+            factory.`when`<JmDNS> { JmDNS.create(ipv4, "carplay-020000000002") }.thenReturn(dns)
+            val bonjour = CarPlayBonjour(context, config, identity, ipv4.hostAddress, true)
+            bonjour.start()
+            assertTrue(bonjour.diagnosticSnapshot().contains("mdnsFamilies=IPv4"))
+            verify(dns).registerService(any(ServiceInfo::class.java))
+            verify(dns).addServiceListener(eq("_carplay-ctrl._tcp.local."), any(ServiceListener::class.java))
+            bonjour.close()
+            verify(dns).close()
+        }
+        verifyNoInteractions(wifi, lock)
+    }
+
     @Test fun registryAddressControlsFamilyEvenWhenDeprecatedInterfaceReturnsTheOtherFamily() {
         setup()
         val dns = mock(JmDNS::class.java)

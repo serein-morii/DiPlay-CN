@@ -6,6 +6,7 @@ import com.shilapi.xcertplay.airplay.AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE
 import com.shilapi.xcertplay.airplay.AirPlayViewArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarPlayViewAreasTest {
@@ -55,6 +56,24 @@ class CarPlayViewAreasTest {
         val moved = areas.withDock(DOCK_EDGE_BOTTOM)!!
         assertEquals(Kind.SPLIT_SCREEN, areas.kindOf(moved))
         assertEquals(DOCK_EDGE_BOTTOM, areas.areas[moved].dockEdge)
+    }
+
+    // 多档历史与 Dock、旋转、侧边栏共存回归。
+    @Test
+    fun remembersSeveralSplitShapesWithoutChangingRotationPanelOrDock() {
+        val areas = CarPlayViewAreas.build(2400, 2400, listOf(
+            CarPlayViewAreas.Screen(2400, 1400, false), CarPlayViewAreas.Screen(1400, 2400, true)),
+            CarPlayDock.BOTTOM, splitWindow = { .5f to .85f }, startPortrait = false,
+            sidePanel = true, splitWindowHistory = { if (it) emptyList() else listOf(.33f to .85f, .67f to .85f) })!!
+        val index = areas.indexFor(792, 1190, true, false)!!
+        assertEquals(792, areas.areas[index].width)
+        areas.use(index)
+        val moved = areas.withDock(DOCK_EDGE_DRIVER_SIDE)!!
+        assertEquals(792, areas.areas[moved].width)
+        assertEquals(Kind.SPLIT_SCREEN, areas.kindOf(moved))
+        assertEquals(true, areas.turnsWithScreen)
+        assertEquals(Kind.SIDE_PANEL, areas.kindOf(areas.sidePanel()!!))
+        assertEquals(Kind.FULL_SCREEN, areas.kindOf(areas.indexFor(1400, 2400, false, true)!!))
     }
 
     private fun turning(dock: CarPlayDock = CarPlayDock.AUTOMATIC, splits: Boolean = false, startPortrait: Boolean = false) =
@@ -198,5 +217,11 @@ class CarPlayViewAreasTest {
         assertEquals(1f, portrait.first, 1e-6f)
         assertEquals(1154f / 2560, portrait.second, 1e-6f)
         assertNull(SplitScreenSettings.expectedWindow(true, 0, 0, 112, 120, 20))
+    }
+
+@Test
+    fun aScreenNarrowerThanTwoPixelsDoesNotBreakSplitScreenAreas() {
+        val areas = CarPlayViewAreas.build(1, 1, CarPlayDock.BOTTOM, 0.5f to 0.5f)!!
+        assertTrue(areas.areas.isNotEmpty())
     }
 }

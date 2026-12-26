@@ -1,0 +1,23 @@
+<resources>
+    <string name="home_apps">Applications</string>
+    <string name="home_byd_home">Accueil BYD</string>
+    <string name="home_edit">Modifier</string>
+    <string name="home_done">Terminé</string>
+    <string name="home_widgets">Widgets</string>
+    <string name="home_add">＋ Ajouter</string>
+    <string name="home_close">Fermer</string>
+    <string name="home_byd_unavailable">L’accueil BYD n’est pas disponible</string>
+    <string name="home_no_widgets">Aucun widget installé</string>
+    <string name="home_add_widget">Ajouter un widget</string>
+    <string name="home_allow_widgets">Autoriser les widgets</string>
+    <string name="home_allow_widgets_description">Cet autoradio n’a pas d’écran pour autoriser les widgets. Autorisez DiPlay Home une fois via ADB :\n\nadb shell appwidget grantbind --package %1$s --user 0</string>
+    <string name="home_remove_widget">Supprimer le widget</string>
+    <string name="home_map_stopped">DiPlay s’est arrêté</string>
+    <string name="home_map_not_installed">DiPlay n’est pas installé</string>
+    <string name="home_map_connecting">Connexion à DiPlay…</string>
+    <string name="home_map_refused">DiPlay a refusé la connexion</string>
+    <string name="home_map_missing">DiPlay n’a envoyé aucune carte</string>
+    <string name="home_map_disabled">Dans DiPlay, activez\n« Partager la carte en direct avec d’autres lanceurs »</string>
+    <string name="home_map_unsupported">Cet autoradio est trop ancien pour la carte en direct</string>
+    <string name="home_map_error">DiPlay n’a pas pu afficher la carte</string>
+</resources>

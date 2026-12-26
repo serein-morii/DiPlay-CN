@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">待機画面と分割画面の切り替え表示（実験的機能）</string>
+    <string name="settings_display_transitions_description">CarPlayの最初の映像が届くまで、車載端末とメーターにDiPlayの待機画面を最大5秒表示します。分割画面のウィンドウサイズを最大3つ記録し、ウィンドウの切り替え時は最後の映像を最大1.2秒表示します。その後は新しくタッチするまでCarPlayへのタッチを無視します。実車ではまだ確認されていません。映像やタッチがおかしい場合はオフにしてください。次回の接続から反映されます。</string>
+</resources>

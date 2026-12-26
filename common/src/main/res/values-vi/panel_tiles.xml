@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tile titles on the side panel and in the add drawer. -->
+    <string name="panel_tile_clock">Đồng hồ</string>
+    <string name="panel_tile_battery">Pin</string>
+    <string name="panel_tile_tyres">Lốp</string>
+    <string name="panel_tile_system">Hệ thống giải trí</string>
+    <string name="panel_tile_energy">Mức sạc</string>
+    <string name="panel_tile_range">Quãng đường còn lại</string>
+    <string name="panel_tile_soc">Mức pin</string>
+    <string name="panel_tile_kwh">Năng lượng pin</string>
+    <string name="panel_tile_ev_range">Quãng đường điện</string>
+    <string name="panel_tile_avg_consumption">Tiêu thụ trung bình</string>
+    <string name="panel_tile_soh">Tình trạng pin</string>
+    <string name="panel_tile_odometer">Tổng quãng đường</string>
+    <string name="panel_tile_speed">Tốc độ</string>
+    <string name="panel_tile_gear">Số</string>
+    <string name="panel_tile_battery_power">Công suất pin</string>
+    <string name="panel_tile_accelerator">Chân ga</string>
+    <string name="panel_tile_brake">Phanh</string>
+    <string name="panel_tile_max_cell">Cell cao nhất</string>
+    <string name="panel_tile_min_cell">Cell thấp nhất</string>
+    <string name="panel_tile_max_batt_temp">Nhiệt độ pin cao nhất</string>
+    <string name="panel_tile_min_batt_temp">Nhiệt độ pin thấp nhất</string>
+    <string name="panel_tile_hv_volt">Điện áp cao áp</string>
+    <string name="panel_tile_hv_current">Dòng cao áp</string>
+    <string name="panel_tile_v12">12 V</string>
+    <string name="panel_tile_outside_temp">Ngoài xe</string>
+    <string name="panel_tile_inside_temp">Trong xe</string>
+    <string name="panel_tile_light">Ánh sáng</string>
+    <string name="panel_tile_fuel">Nhiên liệu</string>
+    <string name="panel_tile_fuel_range">Quãng đường nhiên liệu</string>
+    <string name="panel_tile_engine_rpm">Vòng tua động cơ</string>
+    <string name="panel_tile_energy_mode">Chế độ năng lượng</string>
+    <string name="panel_tile_drive_mode">Chế độ lái</string>
+    <string name="panel_tile_power_state">Khóa điện</string>
+    <string name="panel_tile_insulation">Cách điện</string>
+    <string name="panel_tile_compressor">Máy nén</string>
+    <string name="panel_tile_fan">Quạt gió</string>
+    <string name="panel_tile_recirculation">Lấy gió trong</string>
+    <string name="panel_tile_defrost">Sấy kính</string>
+    <string name="panel_tile_wind_mode">Hướng gió</string>
+    <string name="panel_tile_ac_control">Chế độ điều hòa</string>
+    <string name="panel_tile_drl">Đèn chạy ban ngày</string>
+    <string name="panel_tile_turn_signal">Xi-nhan</string>
+    <string name="panel_tile_sunroof">Cửa sổ trời</string>
+    <string name="panel_tile_lock">Khóa cửa lái</string>
+    <string name="panel_tile_key_battery">Pin chìa khóa</string>
+    <string name="panel_tile_fuel_total">Nhiên liệu đã dùng</string>
+    <string name="panel_tile_hev_mileage">Quãng đường HEV</string>
+    <string name="panel_tile_ev_mileage">Quãng đường EV</string>
+
+    <!-- Grouped tiles that show several related signals side by side. -->
+    <string name="panel_tile_motor_rpm">Vòng tua mô-tơ</string>
+    <string name="panel_tile_motor_current">Dòng điện mô-tơ</string>
+    <string name="panel_tile_motor_temp">Nhiệt độ mô-tơ</string>
+    <string name="panel_tile_inverter_temp">Nhiệt độ biến tần</string>
+    <string name="panel_tile_climate">Điều hòa</string>
+    <string name="panel_tile_seat_driver">Ghế lái</string>
+    <string name="panel_tile_seat_passenger">Ghế phụ</string>
+    <string name="panel_tile_lights">Đèn</string>
+    <string name="panel_tile_doors">Cửa</string>
+    <string name="panel_tile_windows">Cửa kính</string>
+    <string name="panel_tile_openings">Cốp / nắp ca-pô</string>
+    <string name="panel_tile_seatbelts">Dây an toàn</string>
+    <string name="panel_tile_occupancy">Ghế ngồi</string>
+    <string name="panel_tile_wipers">Gạt mưa</string>
+
+    <!-- The panel editor and the add drawer. -->
+    <string name="panel_edit">Sửa</string>
+    <string name="panel_done">Xong</string>
+    <string name="panel_add_tiles">Thêm ô</string>
+    <string name="panel_edit_hint">Giữ và kéo một ô để sắp xếp lại. Chạm vào kích thước để đổi, chạm × để xóa.</string>
+    <string name="panel_no_data">Không có dữ liệu</string>
+    <string name="panel_group_clock">Đồng hồ</string>
+    <string name="panel_group_energy">Năng lượng</string>
+    <string name="panel_group_drive">Lái xe</string>
+    <string name="panel_group_climate">Điều hòa</string>
+    <string name="panel_group_hybrid">Hybrid</string>
+    <string name="panel_group_tech">Pin</string>
+    <string name="panel_group_lights">Đèn</string>
+    <string name="panel_group_safety">An toàn</string>
+    <string name="panel_group_system">Hệ thống</string>
+    <string name="panel_group_body">Xe</string>
+
+    <!-- Status words a tile value shows; the formatter carries these resource ids. -->
+    <string name="panel_state_on">Bật</string>
+    <string name="panel_state_off">Tắt</string>
+    <string name="panel_state_open">Mở</string>
+    <string name="panel_state_closed">Đóng</string>
+    <string name="panel_state_locked">Đã khóa</string>
+    <string name="panel_state_unlocked">Đã mở khóa</string>
+    <string name="panel_state_drive">Đang lái</string>
+    <string name="panel_state_ok">OK</string>
+    <string name="panel_state_low">Yếu</string>
+    <string name="panel_state_moving">Đang di chuyển</string>
+    <string name="panel_mode_eco">Tiết kiệm</string>
+    <string name="panel_mode_sport">Thể thao</string>
+    <string name="panel_mode_normal">Thường</string>
+    <string name="panel_mode_snow">Tuyết</string>
+    <string name="panel_wind_face">Mặt</string>
+    <string name="panel_wind_feet">Chân</string>
+    <string name="panel_wind_glass">Kính chắn gió</string>
+    <string name="panel_air_recirc">Gió trong</string>
+    <string name="panel_air_fresh">Gió ngoài</string>
+    <string name="panel_air_auto">Tự động</string>
+    <string name="panel_air_manual">Thủ công</string>
+</resources>

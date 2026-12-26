@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">Bekleme ekranı ve bölünmüş ekran geçişi (deneysel)</string>
+    <string name="settings_display_transitions_description">CarPlay\'in ilk görüntüsü gelene kadar ana ünitede ve gösterge panelinde en fazla 5 saniye DiPlay bekleme ekranı gösterir. Bölünmüş ekranda en fazla üç pencere boyutunu hatırlar ve pencere değişimini en fazla 1,2 saniye son görüntüyle örter; ardından CarPlay bir sonraki yeni dokunuşa kadar dokunuşları yok sayar. Henüz hiçbir araçta doğrulanmadı: görüntü veya dokunma sorun çıkarırsa bunu kapatın. Sonraki bağlantıda geçerli olur.</string>
+</resources>

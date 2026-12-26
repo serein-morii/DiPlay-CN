@@ -1,6 +1,7 @@
 package com.shilapi.xcertplay.hud
 
 import android.content.Context
+import com.shilapi.xcertplay.DiLink51Firmware
 import com.shilapi.xcertplay.transport.EvChargingConnectors
 
 /**
@@ -20,6 +21,8 @@ object BydOutputSettings {
     private const val KEY_CLUSTER_SONG = "cluster_song"
     private const val KEY_CLUSTER_SONG_ON_CHANGE = "cluster_song_on_change"
     private const val KEY_CLUSTER_SONG_GATE = "cluster_song_gate"
+    private const val KEY_CLUSTER_SONG_ARTIST = "cluster_song_artist"
+    private const val KEY_CLUSTER_SONG_WORKER = "cluster_song_worker_experimental"
     private const val KEY_HUD_SONG = "hud_song"
     private const val KEY_CARPLAY_CALLS = "carplay_calls"
     private const val KEY_CARPLAY_CALL_CONTROLS = "carplay_call_controls_experimental"
@@ -27,6 +30,7 @@ object BydOutputSettings {
     private const val KEY_PHONE_AUDIO_ROUTE_APPS = "phone_audio_route_apps_experimental"
     private const val KEY_FCE_CLUSTER = "fce_cluster_guidance_experimental"
     private const val KEY_OEM_CLUSTER_HOLD = "oem_cluster_hold"
+    private const val KEY_DIRECT_HUD = "direct_hud_experimental"
     private const val KEY_LEGACY_VEHICLE_PROBE = "legacy_vehicle_probe"
     const val DEFAULT_LOW_CHARGE_PERCENT = 20
     val lowChargePresets = listOf(10, 15, 20, 25, 30)
@@ -144,6 +148,21 @@ object BydOutputSettings {
     fun setPhoneAudioRouteApps(context: Context, enabled: Boolean) =
         prefs(context).edit().putBoolean(KEY_PHONE_AUDIO_ROUTE_APPS, enabled).apply()
 
+    /** "Title — Artist" on the dashboard's music card (the default), or the title alone; the HUD line is unchanged. */
+    fun clusterSongArtist(context: Context): Boolean = prefs(context).getBoolean(KEY_CLUSTER_SONG_ARTIST, true)
+    fun setClusterSongArtist(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CLUSTER_SONG_ARTIST, enabled).apply()
+    }
+
+    /**
+     * Experimental, off by default: Dashboard song writes through one long-running ADB writer and takes the
+     * music-source ID from the car's SDK. Off keeps the one-shot writer with the source ID used since 0.2.9.
+     */
+    fun clusterSongWorker(context: Context): Boolean = prefs(context).getBoolean(KEY_CLUSTER_SONG_WORKER, false)
+    fun setClusterSongWorker(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CLUSTER_SONG_WORKER, enabled).apply()
+    }
+
     /** Show a new song on the dashboard for a few seconds only, then an empty card. */
     fun clusterSongOnChange(context: Context): Boolean = prefs(context).getBoolean(KEY_CLUSTER_SONG_ON_CHANGE, false)
 
@@ -194,13 +213,42 @@ object BydOutputSettings {
         prefs(context).edit().putInt(KEY_LOW_CHARGE_PERCENT, percent).apply()
 
     fun standaloneHudAvailable(context: Context): Boolean = BydStandaloneHudOutput.available(context)
+
+    /** Whether this car has the verified HUD receiver but needs [directHud] before DiPlay uses it. */
+    fun directHudOffered(context: Context): Boolean =
+        DiLink51Firmware.hudReceiverNeedsOptIn() && BydStandaloneHudOutput.supported(context)
+
+    /**
+     * Opt-in for the stock HUD receiver on [DiLink51Firmware.HUD_RECEIVER_OPT_IN_FINGERPRINTS]. It replaces the
+     * usual HUD and dashboard outputs; turning it on applies at the next connection.
+     */
+    fun directHud(context: Context): Boolean = prefs(context).getBoolean(KEY_DIRECT_HUD, false)
+
+    fun setDirectHud(context: Context, enabled: Boolean) =
+        prefs(context).edit().putBoolean(KEY_DIRECT_HUD, enabled).apply()
+
+    /** False only where the receiver needs [directHud] and it is off. Says nothing about the receiver itself. */
+    internal fun standaloneHudAllowed(context: Context): Boolean =
+        !DiLink51Firmware.hudReceiverNeedsOptIn() || directHud(context)
+
     fun standaloneHudDiagnosticReport(context: Context): String = BydStandaloneHudOutput.diagnostics(context)
 
+    /** The report's "Dashboard song:" line: these settings, the gate, ADB access and the last write (#1110). */
+    fun clusterSongDiagnosticReport(context: Context): String = BydClusterSong.report(context.applicationContext)
+
     /** Whether the head unit has a BYD navigation receiver. This says nothing about ADB vehicle data. */
-    fun navigationAvailable(context: Context): Boolean =
-        BydStandaloneHudOutput.available(context) ||
-            BydAmapAdapter.find { installed(context, it) } != null ||
-            installed(context, "com.ts.car.someip.service")
+    fun navigationAvailable(context: Context): Boolean = navigationReceivers(context).isNotEmpty()
+
+    /**
+     * The navigation receivers this head unit has, by package (#1196): the standalone HUD receiver on its
+     * tested firmware, the AMap cluster adapters (com.byd.amapservice, com.example.amapservice) and the
+     * SOME/IP gateway that feeds the windshield HUD.
+     */
+    fun navigationReceivers(context: Context): List<String> = buildList {
+        if (BydStandaloneHudOutput.available(context)) add(BydStandaloneHudOutput.RECEIVER_PACKAGE)
+        BydAmapAdapter.entries.filter { installed(context, it.packageName) }.forEach { add(it.packageName) }
+        if (installed(context, NavigationOutputLines.SOMEIP_PACKAGE)) add(NavigationOutputLines.SOMEIP_PACKAGE)
+    }
 
     /** Whether the head unit has the FCE vehicle-property service that feeds its cluster's navigation view. */
     fun fceClusterAvailable(): Boolean = FceClusterBridge.available()

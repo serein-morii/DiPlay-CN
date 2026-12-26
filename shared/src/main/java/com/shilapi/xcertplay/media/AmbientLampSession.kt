@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay.media
 
+import com.shilapi.xcertplay.hud.BydAmbientLampHold
 import com.shilapi.xcertplay.hud.BydAmbientLightPolicy
 import java.util.concurrent.CompletableFuture
 
@@ -10,11 +11,20 @@ internal class AmbientLampSession(
     private val now: () -> Long,
     private val log: (String) -> Unit = {},
     private val applied: (Triple<Int, Int, Int>) -> Unit = {},
+    /** One line for the diagnostic report when lamp writes pause or resume. */
+    private val diagnostic: (String) -> Unit = {},
 ) {
+    /** What the worker did with one apply; [held] when it wrote nothing because the lamp read [lamp] (#1332). */
+    data class Outcome(val held: Boolean, val lamp: BydAmbientLightPolicy.Snapshot? = null) {
+        companion object { val WRITTEN = Outcome(held = false) }
+    }
+
     interface Client {
         fun unhealthy(): Boolean
         fun begin(seed: BydAmbientLightPolicy.Snapshot?): CompletableFuture<BydAmbientLightPolicy.Snapshot>
-        fun apply(desired: Triple<Int, Int, Int>): CompletableFuture<Unit>
+        fun apply(desired: Triple<Int, Int, Int>): CompletableFuture<Outcome>
+        /** The lamp as read now becomes the worker's baseline, which ends a hold. */
+        fun rebase(): CompletableFuture<Unit>
         fun stop(): CompletableFuture<Unit>
         /** Called after stop completes; must close stdin/transport before returning control to future retries. */
         fun close()
@@ -29,7 +39,14 @@ internal class AmbientLampSession(
     private var original: BydAmbientLightPolicy.Snapshot? = null
     private var restoreUnconfirmed = false
     private var lastApplied: Triple<Int, Int, Int>? = null
+    private var heldSince: Long? = null
+    /** The value last held, and when it may be asked for again (#1332). */
+    private var heldDesired: Triple<Int, Int, Int>? = null
+    private var heldRetryAt = 0L
+    /** Counts rebases, so a held reply to an apply sent before one does not start a new hold. */
+    private var rebases = 0L
     private val cadence = AmbientMusicApplyCadence()
+    private var pendingPeak = 0
 
     /** Called on the owning controller executor; an active worker need not be probed again. */
     fun isReady(): Boolean = ready && !stopping && client?.unhealthy() == false
@@ -38,6 +55,7 @@ internal class AmbientLampSession(
         if (enabled == value) return
         enabled = value
         if (!value) {
+            pendingPeak = 0
             if (client == null && !stopping && !restoreUnconfirmed) {
                 original = null; failures = 0; retryAt = now()
             }
@@ -49,8 +67,11 @@ internal class AmbientLampSession(
     }
 
     /** Called before desired-value deduplication, even if music stays on one color indefinitely. */
-    fun update(desired: Triple<Int, Int, Int>) {
+    fun update(desired: Triple<Int, Int, Int>, preserveMusicalPeak: Boolean = false) {
         if (!enabled || stopping) return
+        // Preserve a short played onset until the next allowed hardware write. Pause/static
+        // callers clear it so an old beat cannot light up after playback stops.
+        pendingPeak = if (preserveMusicalPeak) maxOf(pendingPeak, desired.third) else 0
         val owned = client
         if (owned != null && owned.unhealthy()) { failOwned("inactive"); return }
         if (owned == null) {
@@ -75,19 +96,61 @@ internal class AmbientLampSession(
             } }
             return
         }
-        if (!ready || applying || lastApplied == desired || !cadence.trySubmit(now())) return
+        if (!ready || applying) return
+        // A peak already sent must not hide its following valley behind deduplication.
+        if (preserveMusicalPeak && pendingPeak == lastApplied?.third) pendingPeak = desired.third
+        val command = desired.copy(third = maxOf(desired.third, pendingPeak))
+        if (lastApplied == command) return
+        // While held, the worker is asked again for the same value only every RETRY_MILLIS; a new value goes at once.
+        if (heldSince != null && command == heldDesired && now() < heldRetryAt) return
+        if (!cadence.trySubmit(now())) return
+        pendingPeak = 0
         applying = true
-        val future = try { owned.apply(desired) } catch (error: Throwable) {
+        val sentAt = rebases
+        val future = try { owned.apply(command) } catch (error: Throwable) {
+            CompletableFuture<Outcome>().also { it.completeExceptionally(error) }
+        }
+        future.whenComplete { outcome, error -> dispatch {
+            if (client !== owned || stopping) return@dispatch
+            applying = false
+            if (error == null && outcome?.held == true) {
+                // The worker was rebased after this apply was read; the next tick asks again at once.
+                if (sentAt != rebases) return@dispatch
+                // lastApplied stays, so a later tick asks again and the worker reads the lamp again first.
+                heldDesired = command
+                heldRetryAt = now() + BydAmbientLampHold.RETRY_MILLIS
+                if (heldSince == null) {
+                    heldSince = now()
+                    diagnostic("Ambient: lamp writes paused, lamp changed outside DiPlay" +
+                        " lamp=${outcome.lamp?.let(::describe) ?: "unknown"} holdOffMs=${BydAmbientLampHold.HOLD_MILLIS}")
+                }
+            } else if (error == null) {
+                heldSince?.let { diagnostic("Ambient: lamp writes resumed after ${now() - it} ms") }
+                heldSince = null; heldDesired = null
+                lastApplied = command
+                failures = 0
+                applied(command)
+            } else if (!ambientApplyCancelled(error)) failOwned("apply")
+        } }
+    }
+
+    fun clearMusicalPeak() { pendingPeak = 0 }
+
+    /**
+     * Ends a hold: the worker takes the lamp as read now as its baseline, so the next apply writes. Called for a
+     * DiPlay Settings change and a new CarPlay session; a lamp that is not ready yet gets a fresh baseline at begin.
+     */
+    fun rebase(reason: String) {
+        val owned = client
+        if (!enabled || stopping || !ready || owned == null) return
+        heldSince?.let { diagnostic("Ambient: lamp hold cleared ($reason) after ${now() - it} ms") }
+        heldSince = null; heldDesired = null; rebases++
+        val future = try { owned.rebase() } catch (error: Throwable) {
             CompletableFuture<Unit>().also { it.completeExceptionally(error) }
         }
         future.whenComplete { _, error -> dispatch {
-            if (client !== owned || stopping) return@dispatch
-            applying = false
-            if (error == null) {
-                lastApplied = desired
-                failures = 0
-                applied(desired)
-            } else if (!ambientApplyCancelled(error)) failOwned("apply")
+            if (client !== owned || stopping || error == null || ambientApplyCancelled(error)) return@dispatch
+            failOwned("rebase")
         } }
     }
 
@@ -106,12 +169,18 @@ internal class AmbientLampSession(
         log("lamp retry in ${delay}ms enabled=$enabled restorePending=$uncertainStop")
     }
 
+    private fun describe(s: BydAmbientLightPolicy.Snapshot) =
+        "front ${s.frontColor}/${s.frontBrightness} back ${s.backColor}/${s.backBrightness} area ${s.area}"
+
     private fun stopOwned(recover: Boolean) {
         if (stopping) return
         val old = client ?: return
         stopping = true
         client = null // All old begin/apply callbacks immediately lose ownership.
-        ready = false; applying = false; lastApplied = null; cadence.reset()
+        ready = false; applying = false; lastApplied = null; pendingPeak = 0; cadence.reset()
+        // The stop restores the car's original lamp values, which ends the hold.
+        heldSince?.let { diagnostic("Ambient: lamp hold ended after ${now() - it} ms, lamp session stopping") }
+        heldSince = null; heldDesired = null
         val stopped = try { old.stop() } catch (error: Throwable) {
             CompletableFuture<Unit>().also { it.completeExceptionally(error) }
         }

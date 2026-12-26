@@ -2,6 +2,8 @@ package com.shilapi.xcertplay
 
 import android.app.AlertDialog
 import android.app.TimePickerDialog
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -21,9 +23,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28, 33], qualifiers = "en", manifest = Config.NONE)
@@ -187,6 +193,168 @@ class NightModeSettingsTest {
         assertEquals(appearanceSummary(CarPlayNightMode.SCHEDULE), appearance.text.toString())
     }
 
+    @Test fun lightSensorLineSaysWhenTheHeadUnitOffersNoSensorAndNamesTheOtherModes() {
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderSettings()
+
+        val unavailable = activity.getString(R.string.settings_ambient_sensor_unavailable,
+            activity.getString(R.string.carplay_night_system), activity.getString(R.string.carplay_night_schedule))
+        assertTrue(unavailable, "“Follow Android system” or “Scheduled”" in unavailable)
+        assertTrue(unavailable, line(unavailable).isShown)
+        assertTrue(lightListeners().isEmpty())
+    }
+
+    @Test fun lightSensorLineReadsTheSensorOnlyWhileTheAmbientModeIsSelected() {
+        val sensor = lightSensor()
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.SYSTEM)
+        renderSettings()
+        assertTrue(lightListeners().isEmpty())
+
+        // Chosen on the page itself: the line starts to read without a new page.
+        selectMode(CarPlayNightMode.AMBIENT).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val status = line(activity.getString(R.string.settings_ambient_sensor_waiting))
+        assertTrue(status.isShown)
+        assertEquals(1, lightListeners().size)
+        emit(sensor, 123.4f)
+        val reading = activity.getString(R.string.settings_ambient_sensor_reading, 123)
+        assertEquals("Light sensor: available, current 123 lux", reading)
+        assertEquals(reading, status.text.toString())
+        for (invalid in listOf(-1f, Float.NaN, Float.POSITIVE_INFINITY)) {
+            emit(sensor, invalid)
+            assertEquals(reading, status.text.toString())
+        }
+
+        selectMode(CarPlayNightMode.SCHEDULE).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(status.isShown)
+        assertTrue(lightListeners().isEmpty())
+
+        // Back to ambient light: the old reading is not shown as if it were current.
+        selectMode(CarPlayNightMode.AMBIENT).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(status.isShown)
+        assertEquals(activity.getString(R.string.settings_ambient_sensor_waiting), status.text.toString())
+        assertEquals(1, lightListeners().size)
+    }
+
+    @Test fun lightSensorIsReadOnlyWhileItsLineIsOnScreen() {
+        val sensor = lightSensor()
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderCategory(SettingsCategory.DISPLAY)
+        assertEquals(1, lightListeners().size)
+
+        // A page that is built again replaces the listener; it does not add one.
+        renderCategory(SettingsCategory.DISPLAY)
+        assertEquals(1, lightListeners().size)
+        emit(sensor, 40f)
+        assertTrue(line(activity.getString(R.string.settings_ambient_sensor_reading, 40)).isShown)
+
+        controller.pause().stop()
+        assertTrue(lightListeners().isEmpty())
+        controller.restart()
+        assertEquals(1, lightListeners().size)
+        controller.resume()
+        assertEquals(1, lightListeners().size)
+
+        renderOverview()
+        assertTrue(lightListeners().isEmpty())
+        renderCategory(SettingsCategory.DISPLAY)
+        assertEquals(1, lightListeners().size)
+    }
+
+    @Test fun lightSensorLineNamesTheOtherModesWhenTheSensorSendsNothing() {
+        val sensor = lightSensor()
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderCategory(SettingsCategory.DISPLAY)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+
+        // Opening the page again starts the wait again.
+        renderCategory(SettingsCategory.DISPLAY)
+        val waiting = activity.getString(R.string.settings_ambient_sensor_waiting)
+        val status = line(waiting)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+        assertEquals(waiting, status.text.toString())
+        // A value the app cannot use does not count as a reading.
+        emit(sensor, Float.NaN)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        val silent = activity.getString(R.string.settings_ambient_sensor_silent,
+            activity.getString(R.string.carplay_night_system), activity.getString(R.string.carplay_night_schedule))
+        assertTrue(silent, "“Follow Android system” or “Scheduled”" in silent)
+        assertEquals(silent, status.text.toString())
+
+        // The sensor is still read, so a late value replaces the advice.
+        emit(sensor, 40f)
+        assertEquals(activity.getString(R.string.settings_ambient_sensor_reading, 40), status.text.toString())
+    }
+
+    @Test fun lightSensorReadingStaysWhenTheLightDoesNotChange() {
+        val sensor = lightSensor()
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderSettings()
+        emit(sensor, 40f)
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+
+        assertTrue(line(activity.getString(R.string.settings_ambient_sensor_reading, 40)).isShown)
+    }
+
+    @Test fun lightSensorThatRefusesTheListenerIsShownAsUnavailable() {
+        lightSensor()
+        sensors().setForceListenersToFail(true)
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderSettings()
+
+        val unavailable = activity.getString(R.string.settings_ambient_sensor_unavailable,
+            activity.getString(R.string.carplay_night_system), activity.getString(R.string.carplay_night_schedule))
+        val status = line(unavailable)
+        assertTrue(status.isShown)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertEquals(unavailable, status.text.toString())
+    }
+
+    @Test fun aLineThatLeavesLateDoesNotStopTheSensorForTheLineThatReplacedIt() {
+        val sensor = lightSensor()
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderSettings()
+        val old = line(activity.getString(R.string.settings_ambient_sensor_waiting))
+        val replacement = LinearLayout(activity)
+        ReflectionHelpers.callInstanceMethod<Unit>(activity, "ambientLightStatusControl",
+            ClassParameter.from(LinearLayout::class.java, replacement))
+        activity.addContentView(replacement, ViewGroup.LayoutParams(-1, -2))
+
+        (old.parent as ViewGroup).removeView(old)
+
+        assertEquals(1, lightListeners().size)
+        emit(sensor, 40f)
+        assertEquals(activity.getString(R.string.settings_ambient_sensor_reading, 40),
+            (replacement.getChildAt(0) as TextView).text.toString())
+    }
+
+    @Test fun buildingTheSearchIndexLeavesNoLightSensorListenerBehind() {
+        lightSensor()
+        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
+        renderOverview()
+
+        ReflectionHelpers.callInstanceMethod<List<DiPlayActivity.SettingsSearchResult>>(
+            activity, "buildSettingsSearchIndex")
+
+        assertTrue(lightListeners().isEmpty())
+    }
+
+    private fun sensors() = shadowOf(activity.getSystemService(SensorManager::class.java))
+
+    private fun lightSensor(): Sensor = ShadowSensor.newInstance(Sensor.TYPE_LIGHT).also { sensors().addSensor(it) }
+
+    private fun lightListeners() = sensors().listeners.filterIsInstance<AndroidAmbientLight>()
+
+    private fun emit(sensor: Sensor, lux: Float) {
+        sensors().sendSensorEventToListeners(SensorEventBuilder.newBuilder(sensor, floatArrayOf(lux)).build())
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun line(text: String) = views(page).filterIsInstance<TextView>().single { it.text.toString() == text }
+
     private fun modeLabel(mode: CarPlayNightMode): Int = when (mode) {
         CarPlayNightMode.SYSTEM -> R.string.carplay_night_system
         CarPlayNightMode.AMBIENT -> R.string.carplay_night_ambient
@@ -198,9 +366,11 @@ class NightModeSettingsTest {
     private fun appearanceSummary(mode: CarPlayNightMode) =
         activity.getString(R.string.carplay_night_mode) + " · " + activity.getString(modeLabel(mode))
 
-    private fun renderOverview() {
+    private fun renderOverview() = renderCategory(SettingsCategory.OVERVIEW)
+
+    private fun renderCategory(category: SettingsCategory) {
         ReflectionHelpers.setField(activity, "page", "settings")
-        ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.OVERVIEW)
+        ReflectionHelpers.setField(activity, "settingsCategory", category)
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
         page = ReflectionHelpers.getField<ScrollView>(activity, "rootScroll").getChildAt(0) as LinearLayout
     }

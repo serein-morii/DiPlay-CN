@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">Waiting screen and split-screen handover (experimental)</string>
+    <string name="settings_display_transitions_description">Until CarPlay\'s first picture arrives, shows a DiPlay waiting screen on the head unit and the cluster, for at most 5 seconds. Remembers up to three split-screen window sizes and covers a window change with the last picture for at most 1.2 seconds; CarPlay ignores touches until the next new touch after that. Not confirmed on a car yet: if the picture or touch misbehaves, turn this off. Applies at the next connection.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Human names describe the OEM previews, not calibrated lamp colors. -->
+    <string-array name="settings_ambient_color_names">
+        <item>오키드</item>
+        <item>바이올렛</item>
+        <item>딥 블루</item>
+        <item>오션 블루</item>
+        <item>스카이 블루</item>
+        <item>애저</item>
+        <item>터콰이즈</item>
+        <item>시안</item>
+        <item>아쿠아</item>
+        <item>연한 아쿠아</item>
+        <item>민트</item>
+        <item>세이지</item>
+        <item>제이드</item>
+        <item>초록</item>
+        <item>잎새 초록</item>
+        <item>라임</item>
+        <item>크림</item>
+        <item>샌드</item>
+        <item>카키</item>
+        <item>레몬</item>
+        <item>골드</item>
+        <item>머스터드</item>
+        <item>앰버</item>
+        <item>피치</item>
+        <item>코랄</item>
+        <item>크림슨</item>
+        <item>로즈</item>
+        <item>연분홍</item>
+        <item>흰색</item>
+        <item>쿨 화이트</item>
+        <item>아이스 블루</item>
+    </string-array>
+</resources>

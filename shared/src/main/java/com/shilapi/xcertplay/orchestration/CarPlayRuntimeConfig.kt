@@ -66,6 +66,12 @@ class CarPlayRuntimeConfig(
     /** Interface override for head units that keep their hotspot off the Wi-Fi tether list (#573). */
     val manualHotspotInterface: String? = null,
     val wirelessBluetoothDeviceAddress: String? = null,
+    /**
+     * Wireless StartSession offers the iPhone every address that has a listener, not only the
+     * published family. Off unless the driver opts in: how an iPhone chooses among several
+     * addresses is not confirmed on a car, and the IPv4/IPv6 flip relies on it seeing one family.
+     */
+    val offerAllWirelessAddresses: Boolean = false,
     val locationReportingEnabled: Boolean = false,
     val wifiP2pPreferredChannel: Int = WifiP2pChannels.AUTO,
     val existingWifiSsid: String = "",

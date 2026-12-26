@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Human names describe the OEM previews, not calibrated lamp colors. -->
+    <string-array name="settings_ambient_color_names">
+        <item>Orkide</item>
+        <item>Menekşe</item>
+        <item>Koyu mavi</item>
+        <item>Okyanus mavisi</item>
+        <item>Gök mavisi</item>
+        <item>Azur</item>
+        <item>Turkuaz</item>
+        <item>Camgöbeği</item>
+        <item>Su yeşili</item>
+        <item>Açık su yeşili</item>
+        <item>Nane</item>
+        <item>Adaçayı</item>
+        <item>Yeşim</item>
+        <item>Yeşil</item>
+        <item>Yaprak yeşili</item>
+        <item>Misket limonu</item>
+        <item>Krem</item>
+        <item>Kum</item>
+        <item>Haki</item>
+        <item>Limon</item>
+        <item>Altın</item>
+        <item>Hardal</item>
+        <item>Kehribar</item>
+        <item>Şeftali</item>
+        <item>Mercan</item>
+        <item>Kızıl</item>
+        <item>Gül</item>
+        <item>Açık pembe</item>
+        <item>Beyaz</item>
+        <item>Soğuk beyaz</item>
+        <item>Buz mavisi</item>
+    </string-array>
+</resources>

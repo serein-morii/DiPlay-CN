@@ -1,5 +1,7 @@
 # DiPlay CN
 
+0.2.23-cn.1 候選版整合上游 #1472 與先前的變更。音樂走藍牙時保留 A2DP，支援唯讀曲目顯示。側影像 ADB 讀取停滯時及時退出。實車待驗證。 [0.2.23](docs/RELEASE-NOTES-0.2.23.md) · [CN QA](docs/CN-0.2.23-VALIDATION.md)
+
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 為相容的比亞迪 Android 車機提供有線與無線 CarPlay，採用熟悉的 DiAuto 介面。此 CN 社群版本的套件名稱為 `com.shihab.diplay.cn`，可與官方 DiPlay 並存。

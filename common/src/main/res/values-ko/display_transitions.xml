@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">대기 화면 및 분할 화면 전환 (실험 기능)</string>
+    <string name="settings_display_transitions_description">CarPlay의 첫 화면이 도착할 때까지 헤드 유닛과 계기판에 DiPlay 대기 화면을 최대 5초 동안 표시합니다. 분할 화면 창 크기를 최대 세 개까지 기억하고, 창이 바뀔 때 마지막 화면으로 최대 1.2초 동안 덮습니다. 그 뒤에는 새로 터치할 때까지 CarPlay가 터치를 무시합니다. 아직 어떤 차량에서도 확인되지 않았습니다. 화면이나 터치가 이상하면 끄세요. 다음 연결부터 적용됩니다.</string>
+</resources>

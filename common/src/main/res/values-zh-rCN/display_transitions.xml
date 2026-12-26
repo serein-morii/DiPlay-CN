@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_display_transitions">等待页与分屏切换衔接（实验性）</string>
+    <string name="settings_display_transitions_description">在 CarPlay 首帧画面到达前，于车机和仪表上显示 DiPlay 等待页，最长 5 秒。记住最多三种分屏窗口尺寸，切换窗口时用最后一帧画面遮盖最长 1.2 秒；之后在下一次新的触摸前，CarPlay 不响应触摸。尚未在任何车上验证：如果画面或触摸异常，请关闭此项。下次连接时生效。</string>
+</resources>

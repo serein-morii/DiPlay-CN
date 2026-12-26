@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_vehicle_mute">La coupure du son de la voiture contrôle la lecture (expérimental)</string>
+    <string name="settings_vehicle_mute_hint">Met en pause quand le son multimédia est coupé et relance la lecture quand il revient. Les appels et Siri restent prioritaires. S’applique immédiatement.</string>
+</resources>

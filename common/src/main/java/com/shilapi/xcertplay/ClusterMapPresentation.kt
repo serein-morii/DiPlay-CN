@@ -44,7 +44,10 @@ internal class ClusterMapPresentation(
     private val theme: DiLink51ClusterLayout.Theme = DiLink51ClusterLayout.theme(context),
     private val onSurface: (Surface?) -> Unit,
 ) : Presentation(context, display) {
-    // The placeholder until the map arrives: a small spinner.
+    private var dashboard: ClusterDashboardView? = null
+    // The placeholder until the map arrives: a small spinner, or with the opt-in display transitions
+    // (Advanced → Display) the bounded DiPlay waiting artwork inside this display’s video region.
+    private val boundedWaiting = DisplayTransitionSettings.enabled(context)
     private var waitingLabel: View? = null
     private var turnCardView: ClusterTurnCardView? = null
     private var videoView: View? = null
@@ -53,6 +56,7 @@ internal class ClusterMapPresentation(
     private var cameraViewport: (() -> android.graphics.RectF)? = null
     private var cameraExperiment: com.shilapi.xcertplay.turncamera.ExperimentalTurnCameraAttachment? = null
     private var cameraHostActive = false
+    private var firstFrameReady = false
     var outputSurface: Surface? = null
         private set
     var mapVisible = true
@@ -105,7 +109,9 @@ internal class ClusterMapPresentation(
                     outputSurface = Surface(texture).also(onSurface)
                 }
                 override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = transform()
-                override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+                override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {
+                    if (streamActive && firstFrameReady) (waitingLabel as? ProjectionWaitingView)?.presented()
+                }
                 override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
                     onSurface(null)
                     outputSurface?.release()
@@ -141,15 +147,20 @@ internal class ClusterMapPresentation(
             root.addView(surfaceView, videoParams)
             videoView = surfaceView
         }
-        val waitingColor = if (dark) Color.WHITE else Color.DKGRAY
-        val density = context.resources.displayMetrics.density
-        waitingLabel = FrameLayout(context).apply {
-            if (plan == null) setBackgroundColor(placeholder)
-            addView(ProgressBar(context).apply {
-                isIndeterminate = true
-                indeterminateTintList = ColorStateList.valueOf(waitingColor)
-                contentDescription = context.getString(R.string.cluster_waiting_for_map)
-            }, FrameLayout.LayoutParams((40 * density).toInt(), (40 * density).toInt(), Gravity.CENTER))
+        if (boundedWaiting) {
+            // 等待画面限制在原视频区域，继续跟随深浅主题。
+            waitingLabel = ProjectionWaitingView(context, dark).apply { waitForFrame(hideAtDeadline = streamActive) }
+        } else {
+            val waitingColor = if (dark) Color.WHITE else Color.DKGRAY
+            val density = context.resources.displayMetrics.density
+            waitingLabel = FrameLayout(context).apply {
+                if (plan == null) setBackgroundColor(placeholder)
+                addView(ProgressBar(context).apply {
+                    isIndeterminate = true
+                    indeterminateTintList = ColorStateList.valueOf(waitingColor)
+                    contentDescription = context.getString(R.string.cluster_waiting_for_map)
+                }, FrameLayout.LayoutParams((40 * density).toInt(), (40 * density).toInt(), Gravity.CENTER))
+            }
         }
         root.addView(waitingLabel, FrameLayout.LayoutParams(videoParams))
         turnCardView = ClusterTurnCardView(context).apply { visibility = View.GONE }
@@ -162,16 +173,32 @@ internal class ClusterMapPresentation(
             if (view == null) android.graphics.RectF() else
                 android.graphics.RectF(view.left.toFloat(), view.top.toFloat(), view.right.toFloat(), view.bottom.toFloat())
         }
-        // Start with the placeholder visible; SurfaceView would otherwise cover the light
-        // backdrop with an empty black surface before the first stream notification.
-        // SurfaceView ignores fractional alpha before API 34. Keep its decoder surface
-        // visible and fade an opaque ordinary View over it instead.
-        if (videoView !is SurfaceView) videoView?.alpha = if (streamActive) 1f else 0f
-        waitingLabel?.apply {
-            alpha = if (streamActive) 0f else 1f
-            visibility = if (streamActive) View.GONE else View.VISIBLE
+        if (!boundedWaiting) {
+            // Start with the placeholder visible; SurfaceView would otherwise cover the light
+            // backdrop with an empty black surface before the first stream notification.
+            // SurfaceView ignores fractional alpha before API 34. Keep its decoder surface
+            // visible and fade an opaque ordinary View over it instead.
+            if (videoView !is SurfaceView) videoView?.alpha = if (streamActive) 1f else 0f
+            waitingLabel?.apply {
+                alpha = if (streamActive) 0f else 1f
+                visibility = if (streamActive) View.GONE else View.VISIBLE
+            }
         }
-        setContentView(root)
+        setContentView(ClusterDashboardView(context, root, FrameLayout.LayoutParams(videoParams)).also {
+            dashboard = it
+            it.setOutputVisible(mapVisible)
+        })
+    }
+
+    override fun show() {
+        try {
+            super.show()
+        } catch (refused: RuntimeException) {
+            // By now onStart() has registered a display listener, and dismiss() does nothing for a window that never
+            // appeared: without this, DisplayManager keeps every refused window with its views and the activity.
+            onStop()
+            throw refused
+        }
     }
 
     override fun onStart() {
@@ -206,14 +233,22 @@ internal class ClusterMapPresentation(
     /**
      * Cross-fades the waiting placeholder over the live map. TextureView can also fade the
      * video; legacy SurfaceView stays visible under the placeholder to preserve its surface.
+     * With the opt-in waiting artwork, hides it at the first frame instead (see [frameRendered]).
      */
     fun setStreamActive(active: Boolean) {
         if (streamActive == active) return
         // Update before cancelling: a cancelled fade must not hide the newly restored label.
         streamActive = active
         refreshCameraExperiment()
-        val video = videoView
+        firstFrameReady = false
         val label = waitingLabel
+        if (label is ProjectionWaitingView) {
+            // TextureView confirms actual presentation. SurfaceView has no equivalent callback;
+            // its bounded cover yields after the same deadline rather than hiding a working map.
+            if (active) label.waitForFrame() else label.waitForFrame(hideAtDeadline = false)
+            return
+        }
+        val video = videoView
         video?.animate()?.cancel()
         label?.animate()?.cancel()
         if (video == null || label == null) return
@@ -225,10 +260,20 @@ internal class ClusterMapPresentation(
         }.start()
     }
 
+    /** Decoder output is the best available first-frame signal for SurfaceView. */
+    // 为没有 TextureView 呈现回调的 SurfaceView 提供首帧信号。
+    fun frameRendered() {
+        if (!streamActive) return
+        firstFrameReady = true
+        if (videoView is SurfaceView) (waitingLabel as? ProjectionWaitingView)?.presented()
+    }
+
     /** Window alpha hides the pixels without destroying the TextureView/decoder surface. */
     fun setMapVisible(visible: Boolean) {
+        ClusterOutputVisibility.update(window?.decorView, visible)
         mapVisible = visible
         refreshCameraExperiment()
+        dashboard?.setOutputVisible(visible)
         window?.let { window ->
             val alpha = if (visible) 1f else 0f
             if (window.attributes.alpha != alpha) window.attributes = window.attributes.apply { this.alpha = alpha }
@@ -318,7 +363,12 @@ internal class ClusterMapPresentation(
 
         fun diagnosticReport(context: Context): String = buildString {
             appendLine("clusterEnabled=${AirPlayPersistence.loadClusterMapEnabled(context)}")
-            appendLine("navigationReceiverAvailable=${com.shilapi.xcertplay.hud.BydOutputSettings.navigationAvailable(context)}")
+            appendLine("projectionShapeRequested=${com.shilapi.xcertplay.hud.BydOutputSettings.clusterProjectionShape(context)} (request, not measured vehicle state)")
+            appendLine("playerSelected=${com.shilapi.xcertplay.airplay.ClusterPlayerSettings.selected(context)}")
+            appendLine("playerFitVisible=${com.shilapi.xcertplay.airplay.ClusterPlayerSettings.fitVisible(context)} (foreground only; native composition unchanged)")
+            val receivers = com.shilapi.xcertplay.hud.BydOutputSettings.navigationReceivers(context)
+            appendLine("navigationReceiverAvailable=${receivers.isNotEmpty()} " +
+                "receivers=${receivers.joinToString(",").ifEmpty { "none" }}")
             appendLine("allDisplays=${describeDisplays(context)}")
             val presentations = context.getSystemService(DisplayManager::class.java)
                 ?.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).orEmpty()

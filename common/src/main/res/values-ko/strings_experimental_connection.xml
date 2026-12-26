@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_experimental_connection">연결 (실험 기능)</string>
+    <string name="settings_wireless_offer_all_addresses">iPhone에 IPv4와 IPv6 주소를 함께 보내기 (실험 기능)</string>
+    <string name="settings_wireless_offer_all_addresses_description">무선 CarPlay는 보통 이 헤드 유닛의 주소를 IPv4 또는 IPv6 중 하나만 iPhone에 알려 주고, 연결에 실패하면 다른 주소로 바꿉니다. 켜면 DiPlay가 수신 대기 중인 모든 주소를 한 번에 보냅니다. 아직 어떤 차량에서도 확인되지 않았습니다. 무선 CarPlay가 연결되지 않으면 끄세요. 다음 연결부터 적용됩니다.</string>
+    <string name="settings_limit_control_connections">DiPlay 연결 수 제한 (실험 기능)</string>
+    <string name="settings_limit_control_connections_description">같은 네트워크의 다른 기기가 DiPlay에 사용하지 않는 연결을 많이 열어 iPhone이 연결하지 못하게 할 수 있습니다. 이 설정을 켜면 DiPlay가 기기 한 대가 유지할 수 있는 연결 수를 제한하고, 30초 안에 페어링을 마치지 않는 연결을 닫습니다. 아직 USB 연결에서 테스트되지 않았습니다. CarPlay가 연결되지 않으면 이 설정을 끄세요. 다음 연결부터 적용됩니다.</string>
+</resources>

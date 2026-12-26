@@ -18,6 +18,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reject credential files in public source
         run: python3 scripts/check_public_tree.py
+      - name: Restore Robolectric Android jars
+        id: robolectric-sdks
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-sdks-${{ hashFiles('gradle/robolectric-sdks.sha512') }}
+      - name: Check Robolectric Android jars and download missing ones
+        timeout-minutes: 10
+        run: python3 scripts/fetch_robolectric_sdks.py
+      # Pull requests read the cache from main. A copy for each pull request would fill the cache quota.
+      - name: Save Robolectric Android jars
+        if: github.event_name != 'pull_request' && steps.robolectric-sdks.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: ${{ steps.robolectric-sdks.outputs.cache-primary-key }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -52,6 +68,9 @@ jobs:
           git add failure.txt
           git commit -m "diagnostics ${{ github.run_id }}"
           git push origin "HEAD:ci/diagnostics-${{ github.run_id }}"
+      - name: Report Robolectric jars that are not in the list
+        if: always()
+        run: python3 scripts/fetch_robolectric_sdks.py --report-unlisted
       - name: Test reports
         if: always()
         uses: actions/upload-artifact@v4

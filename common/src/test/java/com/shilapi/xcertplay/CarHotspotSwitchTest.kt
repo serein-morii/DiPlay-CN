@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay
 
+import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.os.Looper
 import android.view.View
@@ -9,6 +10,7 @@ import android.widget.Switch
 import com.shilapi.xcertplay.adb.LocalAdb
 import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.hud.BydAdbAccess
+import com.shilapi.xcertplay.hud.BydBluetoothSuspend
 import com.shilapi.xcertplay.hud.BydOutputSettings
 import com.shilapi.xcertplay.hud.BydVehicleFieldStore
 import com.shilapi.xcertplay.network.CarHotspotSettings
@@ -31,6 +33,7 @@ import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowAlertDialog
 import org.robolectric.shadows.ShadowSettings
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], qualifiers = "en", manifest = Config.NONE, shadows = [CarHotspotSwitchTest.Grant::class,
@@ -56,13 +59,14 @@ class CarHotspotSwitchTest {
         StatusCheck.workers.clear()
         Grant.allowed = CarHotspotSetup.Permission.entries.toSet()
         Grant.access = LocalAdb.Access.READY
+        // On already: the "Turn on Bluetooth automatically" switch then sends no ADB command to this computer.
+        shadowOf(BluetoothAdapter.getDefaultAdapter()).setEnabled(true)
         activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()
         activity.setTheme(android.R.style.Theme_Material_NoActionBar)
         AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
         AirPlayPersistence.saveAutoStartOnBoot(activity, false)
         controls = LinearLayout(activity)
-        DiPlayActivity::class.java.getDeclaredMethod("renderBydAdbControls", LinearLayout::class.java,
-            LocalAdb.Access::class.java).apply { isAccessible = true }.invoke(activity, controls, LocalAdb.Access.READY)
+        renderAdbControls(controls)
         activity.setContentView(controls)
     }
 
@@ -71,6 +75,8 @@ class CarHotspotSwitchTest {
         Grant.worker?.join(3_000)
         StatusCheck.workers.forEach { it.join(3_000) }
         shadowOf(Looper.getMainLooper()).idle()
+        Thread.getAllStackTraces().keys.filter { it.name == "diplay-bt-auto-on" }.forEach { it.join(3_000) }
+        ReflectionHelpers.setStaticField(BydBluetoothSuspend::class.java, "sleptWhenRadioWasOn", null)
         CarPlayBackgroundSession.clear()
         BydVehicleFieldStore.clearMemoryForTests()
     }
@@ -163,6 +169,43 @@ class CarHotspotSwitchTest {
         awaitGrant(); completeGrant()
         assertFalse(AirPlayPersistence.loadAutoStartOnBoot(activity))
         assertTrue(CarHotspotSettings.enabled(activity))
+    }
+
+    // Below Android 13 the app turns Bluetooth on itself, so the switch asks for nothing (#918).
+    @Test fun automaticBluetoothNeedsNoAdbBeforeAndroid13() {
+        val control = connectionSwitch(R.string.settings_bluetooth_auto_on)
+        assertFalse(control.isChecked)
+        control.isChecked = true
+        assertTrue(AirPlayPersistence.loadBluetoothAutoOn(activity))
+        control.isChecked = false
+        assertFalse(AirPlayPersistence.loadBluetoothAutoOn(activity))
+        assertNull(Grant.worker)
+    }
+
+    @Config(sdk = [33])
+    @Test fun automaticBluetoothAsksForAdbFromAndroid13On() {
+        val control = connectionSwitch(R.string.settings_bluetooth_auto_on)
+        control.isChecked = true
+        awaitGrant()
+        assertFalse(AirPlayPersistence.loadBluetoothAutoOn(activity))
+        completeGrant()
+        assertTrue(Grant.requested.isEmpty())
+        assertTrue(AirPlayPersistence.loadBluetoothAutoOn(activity))
+        assertTrue(control.isChecked)
+    }
+
+    @Config(sdk = [33])
+    @Test fun automaticBluetoothGoesBackOffWhenAdbIsNotApproved() {
+        Grant.access = LocalAdb.Access.NOT_APPROVED
+        val control = connectionSwitch(R.string.settings_bluetooth_auto_on)
+        // The car hotspot's ADB check answers after the page is drawn and rebuilds only its own switches.
+        renderAdbControls(LinearLayout(activity))
+        control.isChecked = true
+        awaitGrant(); completeGrant()
+        assertFalse(AirPlayPersistence.loadBluetoothAutoOn(activity))
+        assertFalse(control.isChecked)
+        assertTrue(control.isEnabled)
+        assertEquals(activity.getString(R.string.adb_not_approved), ShadowToast.getTextOfLatestToast())
     }
 
     @Test fun turningTheSwitchOffDoesNotRequestOrRevokePermissions() {
@@ -283,16 +326,23 @@ class CarHotspotSwitchTest {
         }.invoke(activity)
     }
 
-    private fun bootSwitch(): Switch {
+    private fun renderAdbControls(parent: LinearLayout) {
+        DiPlayActivity::class.java.getDeclaredMethod("renderBydAdbControls", LinearLayout::class.java,
+            LocalAdb.Access::class.java).apply { isAccessible = true }.invoke(activity, parent, LocalAdb.Access.READY)
+    }
+
+    private fun bootSwitch(): Switch = connectionSwitch(R.string.open_after_the_car_starts)
+
+    private fun connectionSwitch(title: Int): Switch {
         switches(controls).firstOrNull {
-            it.contentDescription == activity.getString(R.string.open_after_the_car_starts)
+            it.contentDescription == activity.getString(title)
         }?.let { return it }
         val bootControls = LinearLayout(activity)
         DiPlayActivity::class.java.getDeclaredMethod("connectionSettings", LinearLayout::class.java).apply {
             isAccessible = true
         }.invoke(activity, bootControls)
         controls.addView(bootControls)
-        return switches(controls).single { it.contentDescription == activity.getString(R.string.open_after_the_car_starts) }
+        return switches(controls).single { it.contentDescription == activity.getString(title) }
     }
 
     private fun switches(view: View): List<Switch> = buildList {

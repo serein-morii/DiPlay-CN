@@ -1,6 +1,7 @@
 package com.shilapi.xcertplay
 
 import android.os.Handler
+import android.os.Looper
 import android.content.pm.ApplicationInfo
 import android.view.Surface
 import android.view.TextureView
@@ -9,15 +10,20 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.shilapi.xcertplay.orchestration.CarPlayController
 import com.shilapi.xcertplay.media.AndroidMediaSink
+import java.time.Duration
 import java.util.concurrent.ExecutorService
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.times
+import org.mockito.Mockito.verify
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 
@@ -100,6 +106,26 @@ class SidePanelLayoutTest {
         assertEquals(true, get("sidePanelShown"))
         assertEquals(View.VISIBLE, panel.visibility)
         assertTrue((get("mainHandler") as Handler).hasCallbacks(get("sidePanelTick") as Runnable))
+    }
+
+    @Test fun aPanelWhoseViewAreaIsStillRefusedAfterItsRetriesClosesInsteadOfCoveringCarPlay() {
+        // CarPlay keeps the whole screen: the session refuses every view-area move.
+        val areas = CarPlayViewAreas.build(2560, 1440, CarPlayDock.AUTOMATIC, null, sidePanel = true)!!
+        set("sessionDisplay", CarPlaySessionDisplay(2560, 1440, Surface.ROTATION_0, true, true, 2560, 1440, areas))
+        val controller = mock(CarPlayController::class.java)
+        set("controller", controller)
+        // The state showSidePanel(true) leaves after a refused first command: shown, with a retry pending.
+        panel.visibility = View.VISIBLE
+        set("sidePanelAreaForShow", true)
+        set("sidePanelAreaAttempts", 0)
+        (get("mainHandler") as Handler).postDelayed(get("sidePanelAreaRetry") as Runnable, 800L)
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+
+        verify(controller, times(3)).showViewArea(anyInt())
+        assertEquals(false, get("sidePanelShown"))
+        assertEquals(View.GONE, panel.visibility)
+        assertFalse((get("mainHandler") as Handler).hasCallbacks(get("sidePanelTick") as Runnable))
     }
 
     private fun place(width: Int, height: Int) {

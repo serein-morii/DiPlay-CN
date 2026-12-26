@@ -38,6 +38,23 @@ internal object WirelessPermissions {
     }
 
     /**
+     * What goes to Android out of [required] when [missing] is not allowed yet: only the missing
+     * permissions, as a wired start already asks for. One Android 17 phone was reported to show no dialog
+     * and refuse the whole request when part of it was already allowed (#784); that report came without a
+     * log and was not reproduced, and on stock Android leaving out what is allowed changes nothing.
+     *
+     * Approximate location stays in the request whenever precise location is missing: Android's rule for an
+     * app that targets Android 12 or later is to ask for the two together, also to move from approximate to
+     * precise, and some Android 12 releases ignore a request for precise location alone.
+     */
+    fun toRequest(required: List<String>, missing: Collection<String>): List<String> {
+        val locationPair = Manifest.permission.ACCESS_FINE_LOCATION in missing
+        return required.filter {
+            it in missing || (locationPair && it == Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
+
+    /**
      * What the CarPlay screen asks for once the wireless start permissions were refused (#290): Location,
      * or Nearby devices for Bluetooth and Nearby Wi-Fi devices. Anything else, such as Android 17's local
      * network access, is not under Nearby devices, so the screen only says to check the app permissions.

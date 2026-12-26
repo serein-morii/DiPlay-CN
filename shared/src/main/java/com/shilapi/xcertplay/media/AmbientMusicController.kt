@@ -31,6 +31,8 @@ object AmbientMusicController {
     private var appliedCount = 0L
     private var lastLogMillis = 0L
     private var idleSinceMillis: Long? = null
+    /** The open sink's diagnostic report; lamp pause and resume lines go there as well as to logcat. */
+    @Volatile private var diagnosticSink: ((String) -> Unit)? = null
 
     private val lampSession = AmbientLampSession(
         factory = {
@@ -43,7 +45,12 @@ object AmbientMusicController {
                 override fun begin(seed: BydAmbientLightPolicy.Snapshot?) = real.begin(seed?.let {
                     BydAmbientLightClient.State(it.frontColor, it.backColor, it.frontBrightness, it.backBrightness, it.area)
                 }).thenApply { BydAmbientLightPolicy.Snapshot(it.frontColor, it.backColor, it.frontBrightness, it.backBrightness, it.area) }
-                override fun apply(desired: Triple<Int, Int, Int>) = real.apply(desired.first, desired.second, desired.third).thenApply { Unit }
+                override fun apply(desired: Triple<Int, Int, Int>) = real.apply(desired.first, desired.second, desired.third).thenApply {
+                    if (!it.held) AmbientLampSession.Outcome.WRITTEN else AmbientLampSession.Outcome(held = true, lamp = it.state.let { s ->
+                        BydAmbientLightPolicy.Snapshot(s.frontColor, s.backColor, s.frontBrightness, s.backBrightness, s.area)
+                    })
+                }
+                override fun rebase() = real.rebase()
                 override fun stop() = real.stop().thenApply { Unit }
                 // stop's future completes only after closeTransport, including its failure path.
                 override fun close() = real.close()
@@ -60,7 +67,14 @@ object AmbientMusicController {
                 Log.i("DiPlay-Ambient", "applied=$appliedCount area=${desired.first} color=${desired.second} brightness=${desired.third} colorMode=${settings.colorMode} estimatedBpm=${colors.estimatedBpm?.toInt() ?: 0}")
             }
         },
+        diagnostic = { line ->
+            Log.i("DiPlay-Ambient", line)
+            runCatching { diagnosticSink?.invoke(line) }
+        },
     )
+
+    /** Ends any lamp hold (#1332), on the executor; tests record the calls. */
+    @Volatile internal var rebaseLamp: (String) -> Unit = { reason -> lampSession.rebase(reason) }
 
     // The 20 Hz lamp update, scheduled only while the feature (or the car's own rhythm) is on; turning it off
     // restores the lamps by itself.
@@ -81,20 +95,23 @@ object AmbientMusicController {
         }
     }
 
-    @Synchronized fun openSink(context: Context?): Long {
+    @Synchronized fun openSink(context: Context?, diagnostic: (String) -> Unit = {}): Long {
         if (context == null) return 0L
         val token = sequence.incrementAndGet()
         activeSink.set(token)
+        diagnosticSink = diagnostic
         activeRenderer.set(0L)
         executor.execute {
             if (activeSink.get() != token) return@execute
             this.context = context.applicationContext
             settings = AmbientMusicSettings.load(context)
+            lampSession.clearMusicalPeak()
             resetColors()
             brightnessEnvelope = AmbientMusicBrightness(settings.speed)
             allowed = settings.enabled; envelope = null; playback = null
             idleSinceMillis = longIdle()
-            if (!settings.enabled) restoreOriginal()
+            // A hold never carries into the next CarPlay session, and this session's report says so if it ends one.
+            if (!settings.enabled) restoreOriginal() else rebaseLamp("new CarPlay session")
             updateTicking()
         }
         return token
@@ -113,6 +130,15 @@ object AmbientMusicController {
         }
         return token
     }
+
+    /**
+     * The same stream goes on with a new track or envelope: passes the lamps on from its own [token]. Checked and
+     * passed on in one step with [closeRenderer] and [openRenderer], so a stream that was closed, or that a newer one
+     * has replaced, gets 0 and takes nothing from the newer one.
+     */
+    @Synchronized internal fun reopenRenderer(sink: Long, token: Long, envelope: AmbientMusicEnvelope,
+        playback: () -> Pair<Int, Boolean>): Long =
+        if (token == 0L || token != activeRenderer.get()) 0L else openRenderer(sink, envelope, playback)
 
     private fun feeding() = settings.carRhythm && settings.carRhythmFeed
 
@@ -190,10 +216,12 @@ object AmbientMusicController {
         executor.execute {
             this.context = context.applicationContext
             settings = AmbientMusicSettings.load(context)
+            lampSession.clearMusicalPeak()
             resetColors()
             brightnessEnvelope = AmbientMusicBrightness(settings.speed)
             allowed = settings.enabled
-            if (!settings.enabled) restoreOriginal()
+            // The driver's own DiPlay choice always takes effect again, even during a hold.
+            if (!settings.enabled) restoreOriginal() else rebaseLamp("DiPlay settings changed")
             updateTicking()
         }
     }
@@ -214,6 +242,7 @@ object AmbientMusicController {
     @Synchronized fun closeSink(token: Long) {
         if (token == 0L || !activeSink.compareAndSet(token, 0L)) return
         activeRenderer.set(0L)
+        diagnosticSink = null
         executor.execute {
             if (activeSink.get() != 0L) return@execute
             allowed = settings.enabled
@@ -259,7 +288,9 @@ object AmbientMusicController {
         val color = if (target == AmbientMusicTarget.FOLLOW_PLAYBACK && values.colorCycle)
             colors.color(values.colorMode, nowMillis, rms, energy.bassRms) else if (values.colorSource == AmbientColorSource.ALBUM) albumColor ?: 1
             else values.selectedColors.firstOrNull() ?: values.color
-        lampSession.update(Triple(area, color, brightness))
+        // Short beats are kept only while following music and only when the driver turned that on.
+        lampSession.update(Triple(area, color, brightness),
+            preserveMusicalPeak = AmbientMusicActivityPolicy.keepsShortBeats(target, values.keepShortBeats))
     }
 
     private fun restoreOriginal() { lampSession.setEnabled(false) }

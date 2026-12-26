@@ -1,3 +1,7 @@
+# DiPlay CN 0.2.23-cn.1
+
+[Local integration and pending vehicle checks](CN-0.2.23-VALIDATION.md). No physical acceptance or publication.
+
 # DiPlay CN 0.2.22-cn.2 — 2026-11-15
 
 - Cherry-picked five community fixes from the official repository onto 0.2.22-cn.1: display-only now-playing for car-Bluetooth audio (#1291), silence fill for lost Wi-Fi music packets (#1206), ADB no-progress fail-fast (#1300), tolerant wired 0x4300 decode (#1301), legacy-audio checked-exception fallback (#1295). versionCode 121→122; no user-visible strings added. Local repository workflow verification recorded in the release; physical vehicle acceptance still pending.

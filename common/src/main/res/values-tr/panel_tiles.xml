@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tile titles on the side panel and in the add drawer. -->
+    <string name="panel_tile_clock">Saat</string>
+    <string name="panel_tile_battery">Batarya</string>
+    <string name="panel_tile_tyres">Lastikler</string>
+    <string name="panel_tile_system">Ana ünite</string>
+    <string name="panel_tile_energy">Şarj</string>
+    <string name="panel_tile_range">Menzil</string>
+    <string name="panel_tile_soc">Şarj düzeyi</string>
+    <string name="panel_tile_kwh">Batarya enerjisi</string>
+    <string name="panel_tile_ev_range">Elektrikli menzil</string>
+    <string name="panel_tile_avg_consumption">Ortalama tüketim</string>
+    <string name="panel_tile_soh">Batarya sağlığı</string>
+    <string name="panel_tile_odometer">Kilometre sayacı</string>
+    <string name="panel_tile_speed">Hız</string>
+    <string name="panel_tile_gear">Vites</string>
+    <string name="panel_tile_battery_power">Batarya gücü</string>
+    <string name="panel_tile_accelerator">Gaz pedalı</string>
+    <string name="panel_tile_brake">Fren</string>
+    <string name="panel_tile_max_cell">En yüksek hücre</string>
+    <string name="panel_tile_min_cell">En düşük hücre</string>
+    <string name="panel_tile_max_batt_temp">Batarya maks. sıcaklık</string>
+    <string name="panel_tile_min_batt_temp">Batarya min. sıcaklık</string>
+    <string name="panel_tile_hv_volt">YG gerilimi</string>
+    <string name="panel_tile_hv_current">YG akımı</string>
+    <string name="panel_tile_v12">12 V</string>
+    <string name="panel_tile_outside_temp">Dış</string>
+    <string name="panel_tile_inside_temp">İç</string>
+    <string name="panel_tile_light">Işık</string>
+    <string name="panel_tile_fuel">Yakıt</string>
+    <string name="panel_tile_fuel_range">Yakıt menzili</string>
+    <string name="panel_tile_engine_rpm">Motor devri</string>
+    <string name="panel_tile_energy_mode">Enerji modu</string>
+    <string name="panel_tile_drive_mode">Sürüş modu</string>
+    <string name="panel_tile_power_state">Kontak</string>
+    <string name="panel_tile_insulation">Yalıtım</string>
+    <string name="panel_tile_compressor">Kompresör</string>
+    <string name="panel_tile_fan">Fan</string>
+    <string name="panel_tile_recirculation">İç hava sirkülasyonu</string>
+    <string name="panel_tile_defrost">Buğu çözme</string>
+    <string name="panel_tile_wind_mode">Hava yönü</string>
+    <string name="panel_tile_ac_control">Klima modu</string>
+    <string name="panel_tile_drl">Gündüz farı</string>
+    <string name="panel_tile_turn_signal">Sinyal</string>
+    <string name="panel_tile_sunroof">Açılır tavan</string>
+    <string name="panel_tile_lock">Sürücü kilidi</string>
+    <string name="panel_tile_key_battery">Anahtar pili</string>
+    <string name="panel_tile_fuel_total">Kullanılan yakıt</string>
+    <string name="panel_tile_hev_mileage">HEV kilometresi</string>
+    <string name="panel_tile_ev_mileage">EV kilometresi</string>
+
+    <!-- Grouped tiles that show several related signals side by side. -->
+    <string name="panel_tile_motor_rpm">Motor devirleri</string>
+    <string name="panel_tile_motor_current">Motor akımı</string>
+    <string name="panel_tile_motor_temp">Motor sıcaklığı</string>
+    <string name="panel_tile_inverter_temp">İnvertör sıcaklığı</string>
+    <string name="panel_tile_climate">Klima</string>
+    <string name="panel_tile_seat_driver">Sürücü koltuğu</string>
+    <string name="panel_tile_seat_passenger">Yolcu koltuğu</string>
+    <string name="panel_tile_lights">Işıklar</string>
+    <string name="panel_tile_doors">Kapılar</string>
+    <string name="panel_tile_windows">Camlar</string>
+    <string name="panel_tile_openings">Bagaj / kaput</string>
+    <string name="panel_tile_seatbelts">Emniyet kemerleri</string>
+    <string name="panel_tile_occupancy">Koltuklar</string>
+    <string name="panel_tile_wipers">Silecekler</string>
+
+    <!-- The panel editor and the add drawer. -->
+    <string name="panel_edit">Düzenle</string>
+    <string name="panel_done">Bitti</string>
+    <string name="panel_add_tiles">Kutucuk ekle</string>
+    <string name="panel_edit_hint">Sıralamak için bir kutucuğu basılı tutup sürükleyin. Boyutu değiştirmek için boyuta, kaldırmak için × işaretine dokunun.</string>
+    <string name="panel_no_data">Veri yok</string>
+    <string name="panel_group_clock">Saat</string>
+    <string name="panel_group_energy">Enerji</string>
+    <string name="panel_group_drive">Sürüş</string>
+    <string name="panel_group_climate">Klima</string>
+    <string name="panel_group_hybrid">Hibrit</string>
+    <string name="panel_group_tech">Batarya</string>
+    <string name="panel_group_lights">Işıklar</string>
+    <string name="panel_group_safety">Güvenlik</string>
+    <string name="panel_group_system">Sistem</string>
+    <string name="panel_group_body">Araç</string>
+
+    <!-- Status words a tile value shows; the formatter carries these resource ids. -->
+    <string name="panel_state_on">Açık</string>
+    <string name="panel_state_off">Kapalı</string>
+    <string name="panel_state_open">Açık</string>
+    <string name="panel_state_closed">Kapalı</string>
+    <string name="panel_state_locked">Kilitli</string>
+    <string name="panel_state_unlocked">Kilit açık</string>
+    <string name="panel_state_drive">Sürüş</string>
+    <string name="panel_state_ok">Tamam</string>
+    <string name="panel_state_low">Düşük</string>
+    <string name="panel_state_moving">Hareket ediyor</string>
+    <string name="panel_mode_eco">Eko</string>
+    <string name="panel_mode_sport">Spor</string>
+    <string name="panel_mode_normal">Normal</string>
+    <string name="panel_mode_snow">Kar</string>
+    <string name="panel_wind_face">Yüz</string>
+    <string name="panel_wind_feet">Ayak</string>
+    <string name="panel_wind_glass">Ön cam</string>
+    <string name="panel_air_recirc">İç hava</string>
+    <string name="panel_air_fresh">Dış hava</string>
+    <string name="panel_air_auto">Otomatik</string>
+    <string name="panel_air_manual">Manuel</string>
+</resources>

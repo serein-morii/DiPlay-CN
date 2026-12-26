@@ -13,6 +13,16 @@ class AmbientMusicActivityPolicyTest {
         assertFalse(AmbientMusicActivityPolicy.acceptsAudio("", 101))
     }
 
+    // Short beats change what the lamps show and are not checked on a car yet: only an opt-in keeps them,
+    // and only while the lamps follow the music.
+    @Test fun shortBeatsAreKeptOnlyWhenTurnedOnAndFollowingMusic() {
+        for (target in AmbientMusicTarget.entries) {
+            assertFalse(target.name, AmbientMusicActivityPolicy.keepsShortBeats(target, keepShortBeats = false))
+            assertEquals(target.name, target == AmbientMusicTarget.FOLLOW_PLAYBACK,
+                AmbientMusicActivityPolicy.keepsShortBeats(target, keepShortBeats = true))
+        }
+    }
+
     @Test fun theCarsRhythmRunsOnlyWhileCarPlayMusicPlays() {
         assertTrue(carRhythmPlaying(rendererActive = true, trackPlaying = true, phonePlaying = null))
         assertTrue(carRhythmPlaying(rendererActive = true, trackPlaying = true, phonePlaying = true))

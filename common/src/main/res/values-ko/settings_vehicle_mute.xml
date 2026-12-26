@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_vehicle_mute">차량 음소거로 재생 제어 (실험 기능)</string>
+    <string name="settings_vehicle_mute_hint">미디어 소리가 음소거되면 일시 정지하고, 음소거가 해제되면 재생합니다. 통화와 Siri가 우선합니다. 즉시 적용됩니다.</string>
+</resources>

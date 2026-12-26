@@ -71,6 +71,14 @@ If the car rejects the channel or creates a different one, DiPlay reports an
 error. Choose Auto or another channel and reconnect. Switching to the built-in
 hotspot preserves this choice without applying it to the car hotspot.
 
+Some head unit firmware has no Wi-Fi Direct at all: either it has no Wi-Fi
+Direct service, for example the XPeng P7 E28 on Android 9 (#1256), or the
+framework refuses Wi-Fi Direct when DiPlay asks for a group. Without the
+service, Connection setup shows "Wi-Fi Direct · Not available" and the choice
+cannot be selected. In both cases a Wi-Fi Direct connection stops at once with
+"This head unit does not support Wi-Fi Direct." instead of retrying. Choose
+Built-in car hotspot or Existing Wi-Fi / Same LAN.
+
 OPTIONAL: DIPLAY BYD FEATURES REQUIRING ADB
 Settings → BYD features · needs ADB appears only when BYD navigation services or
 the factory BYD car settings app are present, and traditional network ADB is
@@ -108,6 +116,18 @@ to change it. USB, Wi-Fi Direct,
 disconnecting, exiting, and turning this option off do not stop the hotspot.
 Unsupported firmware, missing permission, and startup failures are reported;
 the car's own hotspot settings remain available for manual setup.
+
+On head units that are not BYD the switch is in Settings → Connection too.
+Android 8.0 to 10 show it in the Car hotspot card: it needs Android's "Modify
+system settings" access and no ADB. Android 11 and later let no app start
+tethering, so the switch is in the Car hotspot over ADB card, which shows only
+while traditional network ADB (127.0.0.1:5555) answers. Opening the page never
+raises the ADB approval prompt; turning the switch on does. DiPlay then starts
+the car's saved hotspot through the ADB shell at each launch and connection: with
+a start command that the firmware advertises, or else with Android's own
+tethering request. Many head units lose network ADB at a restart: the hotspot
+then has to be turned on by hand, and a switch that is still on stays visible so
+that it can be turned off. Android 7.x has no switch.
 
 For startup after boot, also enable Open after the car starts. When both options
 are selected, the switch being enabled also requests missing SYSTEM_ALERT_WINDOW

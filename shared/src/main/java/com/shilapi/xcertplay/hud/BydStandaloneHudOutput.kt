@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.util.Log
+import com.shilapi.xcertplay.DiLink51Firmware
 import java.security.MessageDigest
 
 /** Ordinary-app IPC to the real stock receiver. No shell, local socket or permission grant. */
@@ -39,7 +40,8 @@ internal class BydStandaloneHudOutput private constructor(context: Context) {
 
     companion object {
         private const val TAG = "BYD-Standalone-Live"
-        private val TARGET = ComponentName("com.byd.clusterdebug", "com.byd.clusterdebug.BroadcastReceiverCAN")
+        const val RECEIVER_PACKAGE = "com.byd.clusterdebug"
+        private val TARGET = ComponentName(RECEIVER_PACKAGE, "com.byd.clusterdebug.BroadcastReceiverCAN")
         @Volatile var syntheticHold = false
 
         fun create(context: Context): BydStandaloneHudOutput? =
@@ -47,6 +49,9 @@ internal class BydStandaloneHudOutput private constructor(context: Context) {
 
         fun diagnostics(context: Context): String = buildString {
             appendLine("standaloneHudAvailable=${available(context)} sdk=${Build.VERSION.SDK_INT}")
+            if (DiLink51Firmware.hudReceiverNeedsOptIn()) {
+                appendLine("directHud=${BydOutputSettings.directHud(context)} receiverVerified=${supported(context)}")
+            }
             appendLine("firmware=${Build.FINGERPRINT}")
             // The receiver only exists on the inspected Android 13 firmware; signingInfo needs API 28.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return@buildString
@@ -62,15 +67,27 @@ internal class BydStandaloneHudOutput private constructor(context: Context) {
             }.onFailure { appendLine("receiverMetadataUnavailable=${it.javaClass.simpleName}") }
         }
 
-        /** Enable production and diagnostic packages only on the physically tested firmware. */
-        fun available(context: Context): Boolean {
+        /** [supported], and turned on by the driver where the firmware needs that. */
+        fun available(context: Context): Boolean =
+            BydOutputSettings.standaloneHudAllowed(context) && supported(context)
+
+        /** Only on the DiLink 5.1 builds listed for the receiver, and only with the verified receiver installed. */
+        fun supported(context: Context): Boolean = DiLink51Firmware.hudReceiverSupported() && receiverCheck(context)
+
+        /**
+         * The app and the installed receiver. Tests replace this, as they cannot install a receiver signed with
+         * the stock certificate; the firmware lists above stay in force for them.
+         */
+        @Volatile internal var receiverCheck: (Context) -> Boolean = ::verifiedReceiver
+
+        /** Production and diagnostic packages only, with the stock receiver's version, flags and certificate. */
+        private fun verifiedReceiver(context: Context): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
             if (context.packageName !in setOf(
                     "com.andrerinas.headunitrevived", "com.shihab.diplay",
                     "com.andrerinas.headunitrevived.bydhudtest", "com.shihab.diplay.hudtest",
                     "com.shihab.diplay.cn")) return false
-            if (Build.FINGERPRINT != "BYD-AUTO/IVI/IVI:13/TP1A.220624.014/eng.build20260722.221155:user/release-keys") return false
-            return runCatching {
+                return runCatching {
                 val manager = context.packageManager
                 val info = manager.getPackageInfo(TARGET.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
                 val receiver = manager.getReceiverInfo(TARGET, 0)

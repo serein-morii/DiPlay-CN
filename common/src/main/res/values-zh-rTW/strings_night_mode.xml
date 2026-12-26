@@ -11,6 +11,10 @@
     <string name="carplay_night_system">依照 Android 系統</string>
     <string name="carplay_night_ambient">依照環境光</string>
     <string name="carplay_night_ambient_hint">使用下方的亮度門檻與切換延遲。若沒有光線感測器，則跟隨 Android 系統。</string>
+    <string name="settings_ambient_sensor_unavailable">光線感測器：無法使用。這台車機沒有對應用程式開放光線感測器，請改用「%1$s」或「%2$s」。</string>
+    <string name="settings_ambient_sensor_waiting">光線感測器：可用，尚未收到讀數</string>
+    <string name="settings_ambient_sensor_silent">光線感測器：可用，但一直沒有讀數。請改用「%1$s」或「%2$s」。</string>
+    <string name="settings_ambient_sensor_reading">光線感測器：可用，目前 %1$d lux</string>
     <string name="carplay_night_day">固定日間</string>
     <string name="carplay_night_night">固定夜間</string>
     <string name="carplay_night_schedule">定時切換</string>

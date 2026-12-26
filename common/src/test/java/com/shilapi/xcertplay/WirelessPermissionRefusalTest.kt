@@ -10,6 +10,7 @@ import com.shilapi.xcertplay.orchestration.MfiTarget
 import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -21,6 +22,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
+import java.io.File
 
 /** What the CarPlay screen says once the permissions a wireless start needs are refused (#290). */
 @RunWith(RobolectricTestRunner::class)
@@ -75,6 +77,11 @@ class WirelessPermissionRefusalTest {
     private fun stage(activity: CarPlayHostActivity): String =
         ReflectionHelpers.getField<TextView>(activity, "stageStatusView").text.toString()
 
+    private fun log(activity: CarPlayHostActivity): String {
+        assertTrue(ReflectionHelpers.getField<SessionLogFile>(activity, "sessionLog").awaitIdle(2_000))
+        return File(activity.filesDir, "logs/diplay.log").readText()
+    }
+
     // Android 7.1 to 11 ask for Location only.
     @Config(sdk = [29])
     @Test fun refusedLocationIsNamedInsteadOfWaitingForTheIphone() {
@@ -115,5 +122,65 @@ class WirelessPermissionRefusalTest {
         shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         requireNotNull(controller).resume()
         assertEquals(activity.getString(R.string.allow_nearby_devices_for_diplay_in_the_head_unit_s_app_per), stage(activity))
+    }
+
+    // What is already allowed is not asked for again (#784): only the rest goes to Android, the log says what
+    // was asked, and a refusal of that rest is named as before.
+    @Config(sdk = [33])
+    @Test fun onlyTheMissingPermissionIsAskedForWhenPartIsAlreadyAllowed() {
+        shadowOf(context).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val activity = open()
+        assertEquals(listOf(Manifest.permission.NEARBY_WIFI_DEVICES), answer(activity))
+        assertEquals(activity.getString(R.string.allow_nearby_devices_for_diplay_in_the_head_unit_s_app_per), stage(activity))
+        val log = log(activity)
+        assertTrue(log, log.lines().any { it.endsWith("Wireless startup permissions asked=NEARBY_WIFI_DEVICES") })
+        assertTrue(log, log.lines().any { it.endsWith("Wireless startup permissions denied missing=NEARBY_WIFI_DEVICES") })
+    }
+
+    // Allowing the one permission that was asked for is enough for the start to go on.
+    @Config(sdk = [33])
+    @Test fun allowingTheMissingPermissionCompletesWhatTheStartNeeds() {
+        shadowOf(context).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val activity = open()
+        assertEquals(listOf(Manifest.permission.NEARBY_WIFI_DEVICES),
+            answer(activity, granted = setOf(Manifest.permission.NEARBY_WIFI_DEVICES)))
+        assertTrue(ReflectionHelpers.getField<Boolean>(activity, "wirelessPermissionsReady"))
+        val log = log(activity)
+        assertTrue(log, log.lines().any { it.endsWith("Wireless startup permissions granted") })
+    }
+
+    // The answer to the shorter request is judged on every permission the start needs, not on the answer alone:
+    // Location was allowed when the request went out and no longer is when the answer comes.
+    @Config(sdk = [32])
+    @Test fun theAnswerIsJudgedOnEverythingTheStartNeeds() {
+        val location = arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+        shadowOf(context).grantPermissions(*location)
+        val activity = open()
+        shadowOf(context).denyPermissions(*location)
+        assertEquals(listOf(Manifest.permission.BLUETOOTH_CONNECT),
+            answer(activity, granted = setOf(Manifest.permission.BLUETOOTH_CONNECT)))
+        assertFalse(ReflectionHelpers.getField<Boolean>(activity, "wirelessPermissionsReady"))
+        assertEquals(activity.getString(R.string.allow_precise_location_for_diplay_in_the_head_unit_s_app_p), stage(activity))
+    }
+
+    // Android 12 with Nearby devices already allowed: only Location is asked for.
+    @Config(sdk = [32])
+    @Test fun onlyLocationIsAskedForWhenNearbyDevicesIsAlreadyAllowed() {
+        shadowOf(context).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT)
+        val activity = open()
+        assertEquals(listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
+            answer(activity))
+        assertEquals(activity.getString(R.string.allow_precise_location_for_diplay_in_the_head_unit_s_app_p), stage(activity))
+    }
+
+    // Android 12 after the driver chose approximate location: precise location is asked for together with
+    // approximate location, which some Android 12 releases require before they show the dialog.
+    @Config(sdk = [32])
+    @Test fun preciseLocationIsAskedForTogetherWithApproximateLocation() {
+        shadowOf(context).grantPermissions(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_COARSE_LOCATION)
+        val activity = open()
+        assertEquals(listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
+            answer(activity))
+        assertEquals(activity.getString(R.string.allow_precise_location_for_diplay_in_the_head_unit_s_app_p), stage(activity))
     }
 }

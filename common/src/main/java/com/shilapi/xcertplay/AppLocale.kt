@@ -26,8 +26,11 @@ object AppLocale {
 
     const val ITALIAN = "it"
     const val TURKISH = "tr"
+    const val VIETNAMESE = "vi"
+    const val FRENCH = "fr"
+    const val PORTUGUESE_BR = "pt-BR"
 
-    val ALL = listOf(SYSTEM, ENGLISH, SIMPLIFIED_CHINESE, TRADITIONAL_CHINESE, ARABIC, RUSSIAN, SPANISH, UKRAINIAN, JAPANESE, KOREAN, ITALIAN, TURKISH)
+    val ALL = listOf(SYSTEM, ENGLISH, SIMPLIFIED_CHINESE, TRADITIONAL_CHINESE, ARABIC, RUSSIAN, SPANISH, UKRAINIAN, JAPANESE, KOREAN, ITALIAN, TURKISH, VIETNAMESE, FRENCH, PORTUGUESE_BR)
 
     private const val PREFS = "diplay"
     private const val KEY_LANGUAGE = "app_language"
@@ -69,6 +72,7 @@ object AppLocale {
             val locales = context.getSystemService(LocaleManager::class.java).applicationLocales
             if (locales.isEmpty) return SYSTEM
             val selected = locales[0]
+            if (selected.language == "pt") return PORTUGUESE_BR
             if (selected.language != "zh") return selected.language
             // An explicit BCP 47 script is more specific than the region's usual script.
             return when (selected.script) {
@@ -175,10 +179,13 @@ object AppLocale {
         KOREAN -> "한국어"
         ITALIAN -> "Italiano"
         TURKISH -> "Türkçe"
+        VIETNAMESE -> "Tiếng Việt"
+        FRENCH -> "Français"
+        PORTUGUESE_BR -> "Português (Brasil)"
         else -> language
     }
 
-    private fun locale(language: String): Locale? = when (language) {
+    internal fun locale(language: String): Locale? = when (language) {
         ENGLISH -> Locale.ENGLISH
         SIMPLIFIED_CHINESE -> Locale.SIMPLIFIED_CHINESE
         TRADITIONAL_CHINESE -> Locale.TRADITIONAL_CHINESE
@@ -190,6 +197,9 @@ object AppLocale {
         KOREAN -> Locale.KOREAN
         ITALIAN -> Locale.ITALIAN
         TURKISH -> Locale("tr")
+        VIETNAMESE -> Locale("vi")
+        FRENCH -> Locale.FRENCH
+        PORTUGUESE_BR -> Locale("pt", "BR")
         else -> null
     }
 }

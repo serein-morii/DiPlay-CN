@@ -6,6 +6,10 @@
         android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.USB_PERMISSION_RESULT" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- WifiManager.WifiLock for the opt-in Wi-Fi performance hints (Advanced → Connection (experimental));
+         no CPU wake lock is taken. A normal permission, no prompt; the app already had it through WorkManager
+         and ExoPlayer. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

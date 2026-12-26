@@ -100,8 +100,103 @@ class ClusterMapPresentationTest {
         }
     }
 
+    @Test @Config(sdk = [29, 33])
+    fun aRefusedWindowLeavesNoDisplayListenerBehind() = withPresentation { presentation ->
+        val global: Any = org.robolectric.util.ReflectionHelpers.callStaticMethod(
+            Class.forName("android.hardware.display.DisplayManagerGlobal"), "getInstance")
+        fun listeners() = org.robolectric.util.ReflectionHelpers.getField<List<*>>(global, "mDisplayListeners").size
+        // Android refuses to add the same view twice, after onStart() like any other refusal.
+        val window = presentation.window!!
+        window.windowManager.addView(window.decorView, window.attributes)
+        try {
+            val before = listeners()
+            org.junit.Assert.assertThrows(IllegalStateException::class.java) { presentation.show() }
+            assertEquals(before, listeners())
+        } finally { window.windowManager.removeViewImmediate(window.decorView) }
+    }
+
     private fun spinner(view: android.view.View): android.widget.ProgressBar =
         (view as android.view.ViewGroup).getChildAt(0) as android.widget.ProgressBar
+
+    // The bounded waiting artwork is opt-in (Advanced → Display); the tests above keep main's default.
+    @Test fun repeatedActiveNotificationsDoNotRestartTheBoundedWait() = bounded { withMeasuredPresentation { presentation ->
+        presentation.setStreamActive(true)
+        val label: ProjectionWaitingView = org.robolectric.util.ReflectionHelpers.getField(presentation, "waitingLabel")
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(4_000))
+        presentation.setStreamActive(true)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1_001))
+        assertEquals(android.view.View.GONE, label.visibility)
+    } }
+
+    @Test fun disconnectedPageRestoresOpaqueWaitingAndDoesNotUseAnOldFrame() = bounded { withMeasuredPresentation { presentation ->
+        presentation.setStreamActive(true)
+        presentation.frameRendered()
+        presentation.setStreamActive(false)
+        val label: ProjectionWaitingView = org.robolectric.util.ReflectionHelpers.getField(presentation, "waitingLabel")
+        presentation.frameRendered()
+        assertEquals(android.view.View.VISIBLE, label.visibility)
+        assertEquals(1f, label.alpha, .001f)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(5_001))
+        assertEquals(android.view.View.VISIBLE, label.visibility)
+    } }
+
+    @Test fun aNewPresentationKeepsItsDecoderSurfaceAndShowsWaiting() = bounded { withPresentation { presentation ->
+        val video: android.view.View = org.robolectric.util.ReflectionHelpers.getField(presentation, "videoView")
+        val label: ProjectionWaitingView = org.robolectric.util.ReflectionHelpers.getField(presentation, "waitingLabel")
+        assertEquals(1f, video.alpha, .001f)
+        assertEquals(android.view.View.VISIBLE, label.visibility)
+    } }
+
+    @Test fun measuredDarkClusterKeepsReadableWaitingArtwork() = bounded {
+        val original = android.os.Build.FINGERPRINT
+        val contrast = DiLink51ClusterLayout.contrast(context)
+        org.robolectric.shadows.ShadowBuild.setFingerprint(DiLink51ClusterLayout.FINGERPRINT)
+        DiLink51ClusterLayout.saveContrast(context, DiLink51ClusterLayout.Contrast.DARK)
+        try {
+            withPresentation(DiLink51ClusterLayout.FULL, DiLink51ClusterLayout.Theme.MAP) { presentation ->
+                val label: ProjectionWaitingView = org.robolectric.util.ReflectionHelpers.getField(presentation, "waitingLabel")
+                assertEquals(android.graphics.Color.WHITE, label.waitingForegroundColor)
+            }
+        } finally {
+            org.robolectric.shadows.ShadowBuild.setFingerprint(original)
+            DiLink51ClusterLayout.saveContrast(context, contrast)
+        }
+    }
+
+    @Test @Config(sdk = [28, 29])
+    fun legacySurfaceUsesAnOpaquePlaceholderAndHidesItOnFirstOutputWithoutChangingSurfaceAlpha() = bounded { withPresentation { presentation ->
+        val video: android.view.View = org.robolectric.util.ReflectionHelpers.getField(presentation, "videoView")
+        val label: ProjectionWaitingView = org.robolectric.util.ReflectionHelpers.getField(presentation, "waitingLabel")
+        assertTrue(video is android.view.SurfaceView)
+        assertEquals(255, android.graphics.Color.alpha(label.waitingBackgroundColor))
+        assertEquals(android.graphics.Color.BLACK, label.waitingBackgroundColor)
+        presentation.setStreamActive(true)
+        assertEquals(android.view.View.VISIBLE, label.visibility)
+        presentation.frameRendered()
+        assertEquals(android.view.View.GONE, label.visibility)
+        assertEquals(1f, video.alpha, .001f)
+        presentation.setStreamActive(false)
+        assertEquals(android.view.View.VISIBLE, label.visibility)
+        assertEquals(1f, label.alpha, .001f)
+        assertEquals(1f, video.alpha, .001f)
+    } }
+
+    @Test fun boundedPlaceholderFollowsALightAppTheme() = bounded {
+        val appearance = AirPlayPersistence.loadAppAppearance(context)
+        AirPlayPersistence.saveAppAppearance(context, AppAppearance.LIGHT)
+        try {
+            withPresentation { presentation ->
+                val label: ProjectionWaitingView = org.robolectric.util.ReflectionHelpers.getField(presentation, "waitingLabel")
+                assertEquals(android.graphics.Color.rgb(233, 238, 246), label.waitingBackgroundColor)
+                assertEquals(android.graphics.Color.DKGRAY, label.waitingForegroundColor)
+            }
+        } finally { AirPlayPersistence.saveAppAppearance(context, appearance) }
+    }
+
+    private fun bounded(block: () -> Unit) {
+        DisplayTransitionSettings.setEnabled(context, true)
+        try { block() } finally { DisplayTransitionSettings.setEnabled(context, false) }
+    }
 
     private fun withMeasuredPresentation(block: (ClusterMapPresentation) -> Unit) {
         val original = android.os.Build.FINGERPRINT
@@ -135,10 +230,13 @@ class ClusterMapPresentationTest {
 
     @Test fun sideMapViewportFollowsTheClusterWidth() {
         assertSideViewport(DiLink51ClusterLayout.FINGERPRINT, "w1920dp-h720dp-mdpi", left = 1320, width = 600)
-        assertSideViewport(DiLink51ClusterLayout.DENZA_N9_FINGERPRINT, "w2560dp-h720dp-mdpi", left = 1760, width = 800)
+        // #301: the stock N9 mini map is 600x720 at x=1960 (launchermap dumps, OTA V1.8 and V1.9).
+        for (n9 in DiLink51ClusterLayout.DENZA_N9_FINGERPRINTS) {
+            assertSideViewport(n9, "w2560dp-h720dp-mdpi", left = 1960, width = 600)
+        }
     }
 
-    private fun assertSideViewport(fingerprint: String, spec: String, left: Int, width: Int) {
+    private fun assertSideViewport(fingerprint: String, spec: String, left: Int, width: Int, top: Int = 0, height: Int = 720) {
         val original = android.os.Build.FINGERPRINT
         org.robolectric.shadows.ShadowBuild.setFingerprint(fingerprint)
         try {
@@ -148,7 +246,8 @@ class ClusterMapPresentationTest {
                 val params = video.layoutParams as android.widget.FrameLayout.LayoutParams
                 assertEquals(left, params.leftMargin)
                 assertEquals(width, params.width)
-                assertEquals(720, params.height)
+                assertEquals(top, params.topMargin)
+                assertEquals(height, params.height)
             }
         } finally {
             org.robolectric.shadows.ShadowBuild.setFingerprint(original)
@@ -156,16 +255,19 @@ class ClusterMapPresentationTest {
     }
 
     @Test fun theDenzaN9SelectsItsWideSharedLayers() {
-        val original = android.os.Build.FINGERPRINT
-        org.robolectric.shadows.ShadowBuild.setFingerprint(DiLink51ClusterLayout.DENZA_N9_FINGERPRINT)
-        val (base, full, side) = listOf(DiLink51ClusterLayout.BASE, DiLink51ClusterLayout.FULL, DiLink51ClusterLayout.SIDE)
-            .map { display(it, "w2560dp-h720dp-mdpi") }
-        try {
-            assertEquals(side, ClusterMapPresentation.findDisplay(context, DiLink51ClusterLayout.Theme.SCENARIO)?.displayId)
-            assertEquals(full, ClusterMapPresentation.findDisplay(context, DiLink51ClusterLayout.Theme.MAP)?.displayId)
-        } finally {
-            listOf(side, full, base).forEach { ShadowDisplayManager.removeDisplay(it) }
-            org.robolectric.shadows.ShadowBuild.setFingerprint(original)
+        // Every listed N9 build (#301): with only V1.8 listed, a V1.9 car got the plain layer again.
+        for (n9 in DiLink51ClusterLayout.DENZA_N9_FINGERPRINTS) {
+            val original = android.os.Build.FINGERPRINT
+            org.robolectric.shadows.ShadowBuild.setFingerprint(n9)
+            val (base, full, side) = listOf(DiLink51ClusterLayout.BASE, DiLink51ClusterLayout.FULL, DiLink51ClusterLayout.SIDE)
+                .map { display(it, "w2560dp-h720dp-mdpi") }
+            try {
+                assertEquals(n9, side, ClusterMapPresentation.findDisplay(context, DiLink51ClusterLayout.Theme.SCENARIO)?.displayId)
+                assertEquals(n9, full, ClusterMapPresentation.findDisplay(context, DiLink51ClusterLayout.Theme.MAP)?.displayId)
+            } finally {
+                listOf(side, full, base).forEach { ShadowDisplayManager.removeDisplay(it) }
+                org.robolectric.shadows.ShadowBuild.setFingerprint(original)
+            }
         }
     }
 
@@ -245,6 +347,25 @@ class ClusterMapPresentationTest {
         }
     }
 
+    // #1196: the report names which navigation receiver the head unit has, not only whether one exists.
+    @Test fun theReportNamesEachNavigationReceiverInstalled() {
+        val packages = shadowOf(context.packageManager)
+        val installed = listOf("com.byd.amapservice", "com.ts.car.someip.service")
+        installed.forEach { name ->
+            packages.installPackage(android.content.pm.PackageInfo().apply {
+                packageName = name
+                applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = name }
+            })
+        }
+        try {
+            assertEquals(installed, com.shilapi.xcertplay.hud.BydOutputSettings.navigationReceivers(context))
+            assertTrue(ClusterMapPresentation.diagnosticReport(context).lines().contains(
+                "navigationReceiverAvailable=true receivers=com.byd.amapservice,com.ts.car.someip.service"))
+        } finally {
+            installed.forEach(packages::deletePackage)
+        }
+    }
+
     @Test fun disabledClusterStillReportsDisplayWithoutNavigationReceiver() {
         val enabled = AirPlayPersistence.loadClusterMapEnabled(context)
         AirPlayPersistence.saveClusterMapEnabled(context, false)
@@ -253,7 +374,7 @@ class ClusterMapPresentationTest {
             assertFalse(com.shilapi.xcertplay.hud.BydOutputSettings.navigationAvailable(context))
             val report = ClusterMapPresentation.diagnosticReport(context)
             assertTrue(report.contains("clusterEnabled=false"))
-            assertTrue(report.contains("navigationReceiverAvailable=false"))
+            assertTrue(report.contains("navigationReceiverAvailable=false receivers=none"))
             assertTrue(report.contains("1920x720"))
             assertTrue(report.contains("selectedCluster=$id:${DiLink4ClusterDisplay.NAME}"))
         } finally {

@@ -21,6 +21,10 @@
     <string name="carplay_night_schedule_same_time">開始時刻と終了時刻は異なる必要があります。</string>
     <string name="carplay_night_hint">保存してCarPlayに戻ると反映されます。</string>
     <string name="carplay_night_ambient_hint">下の明るさのしきい値と切り替え時間を使用します。光センサーがない場合はAndroidの設定に従います。</string>
+    <string name="settings_ambient_sensor_unavailable">光センサー：利用できません。この車載端末は光センサーをアプリに公開していません。代わりに「%1$s」または「%2$s」を選んでください。</string>
+    <string name="settings_ambient_sensor_waiting">光センサー：利用可能、測定値を待っています</string>
+    <string name="settings_ambient_sensor_silent">光センサー：利用可能ですが、測定値が届きません。代わりに「%1$s」または「%2$s」を選んでください。</string>
+    <string name="settings_ambient_sensor_reading">光センサー：利用可能、現在%1$dルクス</string>
     <string name="carplay_night_time_note">CarPlayの外観が「自動」の場合、iPhoneの時刻も考慮されます。「常に昼」を選んでも夜は暗い表示になることがあります。</string>
     <string name="card_preview_title">案内カードの配置プレビュー</string>
     <string name="card_preview_note">メーター全体に対する相対位置です。小画面の実際の端の位置は車種によって異なります。</string>

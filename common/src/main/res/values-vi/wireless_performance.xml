@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_performance">Gợi ý hiệu năng không dây (thử nghiệm)</string>
+    <string name="settings_wireless_performance_description">Chỉ trong lúc dùng CarPlay không dây, yêu cầu Wi-Fi hiệu năng cao và, trên Android 10 trở lên, độ trễ thấp. Có thể tốn điện hơn; hệ thống giải trí có thể bỏ qua các yêu cầu này. Mặc định tắt. Áp dụng ở lần kết nối tiếp theo.</string>
+</resources>

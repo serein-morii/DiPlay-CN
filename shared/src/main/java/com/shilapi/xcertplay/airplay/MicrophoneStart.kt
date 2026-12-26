@@ -16,10 +16,13 @@ internal class MicrophoneStart(private val start: () -> Unit) {
     private val claimed = AtomicBoolean()
     @Volatile private var silentStart: Future<*>? = null
 
-    /** The first downlink packet arrived. */
-    fun onDownlink() {
+    /**
+     * The first downlink packet arrived. As in [scheduleSilentStart], [whileCurrent] runs the given start only while
+     * the stream still owns its microphone: this thread can be late, and TEARDOWN can have ended the stream (#1442).
+     */
+    fun onDownlink(whileCurrent: (startNow: () -> Unit) -> Unit) {
         silentStart?.cancel(false)
-        if (claimed.compareAndSet(false, true)) start()
+        if (claimed.compareAndSet(false, true)) whileCurrent(start)
     }
 
     /**

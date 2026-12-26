@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_wireless_performance">Kablosuz performans ipuçları (deneysel)</string>
+    <string name="settings_wireless_performance_description">Yalnızca kablosuz CarPlay sırasında yüksek performanslı Wi-Fi ve Android 10 veya daha yenisinde düşük gecikme ister. Güç tüketimini artırabilir; ana ünite bu istekleri yok sayabilir. Varsayılan olarak kapalıdır. Sonraki bağlantıda geçerli olur.</string>
+</resources>

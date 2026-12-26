@@ -19,5 +19,9 @@
     <string name="carplay_night_schedule_same_time">يجب أن يختلف وقت البداية والنهاية.</string>
     <string name="carplay_night_hint">احفظ ثم عد إلى CarPlay للتطبيق.</string>
     <string name="carplay_night_ambient_hint">يستخدم العتبة والتأخير أدناه. ويتبع Android عند غياب مستشعر الضوء.</string>
+    <string name="settings_ambient_sensor_unavailable">مستشعر الضوء: غير متاح. لا تتيح وحدة السيارة هذه مستشعر ضوء للتطبيقات. اختر «%1$s» أو «%2$s» بدلًا منه.</string>
+    <string name="settings_ambient_sensor_waiting">مستشعر الضوء: متاح، بانتظار القراءات</string>
+    <string name="settings_ambient_sensor_silent">مستشعر الضوء: متاح، لكنه لا يرسل أي قراءات. اختر «%1$s» أو «%2$s» بدلًا منه.</string>
+    <string name="settings_ambient_sensor_reading">مستشعر الضوء: متاح، القراءة الحالية %1$d lux</string>
     <string name="carplay_night_time_note">عند اختيار المظهر التلقائي في إعدادات CarPlay، يراعي CarPlay وقت iPhone أيضًا. حتى إذا اخترت نهار دائمًا، فقد يظهر CarPlay بمظهر داكن ليلًا.</string>
 </resources>
