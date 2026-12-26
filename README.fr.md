@@ -1,18 +1,18 @@
-# DiPlay
+# DiPlay CN
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Français](README.fr.md)
 
-**CarPlay pour les autoradios Android BYD compatibles.** Filaire et sans fil, avec l’interface DiAuto qui vous est familière. Application indépendante : `com.shihab.diplay`.
+**CarPlay pour les autoradios Android BYD compatibles.** Filaire et sans fil, avec l’interface DiAuto qui vous est familière. Application indépendante : `com.shihab.diplay.cn`.
 
 > **Périmètre de prise en charge BYD :** ces projets sont centrés sur les voitures BYD. Ils peuvent fonctionner sur d’autres marques, mais celles-ci ne sont pas prises en charge, et il n’est pas prévu d’en ajouter la prise en charge ni de corriger les incompatibilités propres à une marque.
 
-[Téléchargement et site web](https://shihabal3amri.github.io/DiPlay/fr/) · [Version](https://github.com/shihabal3amri/DiPlay/releases/tag/v0.2.23) · [Signaler un problème](https://github.com/shihabal3amri/DiPlay/issues/new/choose)
+[Téléchargement et site web](https://serein-morii.github.io/DiPlay-CN/fr/) · [Version](https://github.com/serein-morii/DiPlay-CN/releases/latest) · [Signaler un problème](https://github.com/serein-morii/DiPlay-CN/issues/new/choose)
 
 ![Accueil de DiPlay](site/assets/home.png)
 
-## 0.2.23 — préversion publique
+## 0.2.23-cn.1 — préversion publique
 
-Installez l’application sur la **voiture**, pas sur l’iPhone. Aucun jailbreak, dongle, Mac, compte ni serveur d’authentification n’est nécessaire pour l’utiliser. CarPlay de base ne nécessite pas ADB ; les fonctions facultatives du tableau de bord, de la batterie, de la vitesse des roues et de la vidéo à l’arrêt en ont besoin. Votre autoradio doit autoriser l’installation d’APK. L’APK prend en charge Android 7.0 et versions ultérieures (API 24) ; sous Android 7.0–8.1, CarPlay filaire est confirmé sur une voiture et le sans fil n’est pas encore confirmé sur un véhicule. Le sans fil prend en charge le Wi-Fi Direct, le point d’accès existant de la voiture ou Wi-Fi existant / même réseau local. Sous Android 7.0–9, le Wi-Fi Direct utilise un chemin hérité qui dépend du micrologiciel, avec des identifiants de groupe générés et une fréquence demandée non vérifiée ; voir [Wi-Fi Direct sous Android 9](docs/ANDROID9_WIFI_DIRECT.md) (en anglais). Android 10 et versions ultérieures vérifient la fréquence négociée du groupe.
+Installez l’application sur la **voiture**, pas sur l’iPhone. Aucun jailbreak, dongle, Mac, compte ni serveur d’authentification n’est nécessaire pour l’utiliser. CarPlay de base ne nécessite pas ADB ; les fonctions facultatives du tableau de bord, de la batterie, de la vitesse des roues et de la vidéo à l’arrêt en ont besoin. Votre autoradio doit autoriser l’installation d’APK. L’APK prend en charge Android 7.1 et versions ultérieures (API 25). Les connexions filaire et sans fil de cette version CN restent à tester en voiture. Le sans fil prend en charge le Wi-Fi Direct, le point d’accès existant de la voiture ou Wi-Fi existant / même réseau local. Sous Android 7.1–9, le Wi-Fi Direct utilise un chemin hérité qui dépend du micrologiciel, avec des identifiants de groupe générés et une fréquence demandée non vérifiée ; voir [Wi-Fi Direct sous Android 9](docs/ANDROID9_WIFI_DIRECT.md) (en anglais). Android 10 et versions ultérieures vérifient la fréquence négociée du groupe.
 
 - CarPlay filaire par USB et sans fil, avec authentification locale.
 - Navigation HUD BYD avec flèches, distance et noms de rues sur les micrologiciels vérifiés.
@@ -37,7 +37,7 @@ Les versions précédentes ont été testées sur la voiture de développement D
 
 Voir les [notes de version 0.2.23](docs/RELEASE-NOTES-0.2.23.md) (en anglais) et la [validation](docs/VALIDATION.md) (en anglais) pour les liens vers les contributions et les tests physiques restants. Les signalements sur les saccades en général, les appels/Siri, le décodeur et les modèles précis ont encore besoin de preuves sur des appareils actuels. Les [notes de la 0.2.22](docs/RELEASE-NOTES-0.2.22.md) (en anglais) restent disponibles comme référence historique.
 
-Si un problème persiste, reproduisez-le sur la **0.2.23**, puis utilisez **Paramètres → Diagnostics → Enregistrer un rapport de diagnostic**. Android 10 et versions ultérieures enregistrent normalement dans **Downloads/DiPlay** ; Android 7.0–9 demande l’accès au stockage et enregistre aussi à cet endroit. Si ce n’est pas possible, utilisez **Afficher le rapport** ou **Partager** depuis la confirmation, qui indique le stockage de repli externe ou privé. Relisez le fichier `.txt` et joignez-le à un [ticket existant](https://github.com/shihabal3amri/DiPlay/issues) correspondant, ou [créez-en un](https://github.com/shihabal3amri/DiPlay/issues/new/choose). Indiquez le modèle du véhicule et de l’autoradio, le micrologiciel exact et la version d’Android/DiLink, le téléphone et la version d’iOS, le mode de connexion, les paramètres concernés, les étapes et l’heure de la panne. Les rapports ne sont partagés que si vous le choisissez ; ne publiez jamais le mot de passe de votre point d’accès.
+Si un problème persiste, reproduisez-le sur la **0.2.23-cn.1**, puis utilisez **Paramètres → Diagnostics → Enregistrer un rapport de diagnostic**. Android 10 et versions ultérieures enregistrent normalement dans **Downloads/DiPlay** ; Android 7.1–9 demande l’accès au stockage et enregistre aussi à cet endroit. Si ce n’est pas possible, utilisez **Afficher le rapport** ou **Partager** depuis la confirmation, qui indique le stockage de repli externe ou privé. Relisez le fichier `.txt` et joignez-le à un [ticket existant](https://github.com/serein-morii/DiPlay-CN/issues) correspondant, ou [créez-en un](https://github.com/serein-morii/DiPlay-CN/issues/new/choose). Indiquez le modèle du véhicule et de l’autoradio, le micrologiciel exact et la version d’Android/DiLink, le téléphone et la version d’iOS, le mode de connexion, les paramètres concernés, les étapes et l’heure de la panne. Les rapports ne sont partagés que si vous le choisissez ; ne publiez jamais le mot de passe de votre point d’accès.
 
 ## Documentation
 
@@ -60,8 +60,8 @@ L’application et le site web existent en anglais, arabe, russe, ukrainien, esp
 
 Basé sur [xcertplay](https://github.com/shilapi/xcertplay), GPL-3.0. L’interface d’accueil et de paramètres ainsi que le site web adaptent [DiAuto](https://github.com/shihabal3amri/DiAuto), AGPL-3.0 ; cette licence est incluse dans `docs/licenses`. Conservez ces mentions lors de la distribution de modifications. CarPlay et son icône appartiennent à Apple Inc. ; aucune affiliation ni aucun soutien d’Apple ou de BYD n’est suggéré.
 
-Ce dépôt part d’un instantané propre des sources publiques. Les recherches locales, les rapports des testeurs et les secrets de signature des versions en sont exclus. Les sources complètes correspondant à l’APK sont fournies avec chaque version ; les ressources d’identité d’exécution expérimentales sont décrites séparément dans les instructions de compilation et les mentions légales.
+Ce dépôt part d’un instantané propre des sources publiques. Les recherches locales et les rapports des testeurs en sont exclus. Les sources complètes correspondant à l’APK sont fournies avec chaque version ; les ressources d’identité d’exécution expérimentales sont décrites séparément dans les instructions de compilation et les mentions légales.
 
 ## Empaquetage local d’une version
 
-L’APK de version contient volontairement l’identité d’accessoire expérimentale. Le dépôt Git et l’archive des sources excluent toutes les clés d’accessoire et de signature Android ; les tests génèrent des identités synthétiques à l’exécution. Les compilations depuis les sources ou la CI omettent par défaut les ressources d’identité d’exécution. Les compilations de version locales sélectionnent explicitement un dossier de ressources externe. Publier l’APK rend son identité embarquée extractible ; compiler en local ne préserve pas la confidentialité de cette identité.
+L’APK de version contient volontairement l’identité d’accessoire expérimentale. La clé de signature Android de CN est publique pour préserver la compatibilité des mises à jour. Sa signature ne garantit pas la provenance de l’APK. Consultez [SECURITY.md](SECURITY.md). Les tests génèrent des identités synthétiques à l’exécution. Les compilations depuis les sources ou la CI omettent par défaut les ressources d’identité d’exécution. Les compilations de version locales sélectionnent explicitement un dossier de ressources externe. Publier l’APK rend son identité embarquée extractible ; compiler en local ne préserve pas la confidentialité de cette identité.

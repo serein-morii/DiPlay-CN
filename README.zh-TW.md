@@ -1,6 +1,6 @@
 # DiPlay CN
 
-0.2.23-cn.1 候選版整合上游 #1472 與先前的變更。音樂走藍牙時保留 A2DP，支援唯讀曲目顯示。側影像 ADB 讀取停滯時及時退出。實車待驗證。 [0.2.23](docs/RELEASE-NOTES-0.2.23.md) · [CN QA](docs/CN-0.2.23-VALIDATION.md)
+0.2.23-cn.1 整合上游 #1472 與先前的變更。音樂走藍牙時保留 A2DP，支援唯讀曲目顯示。側影像 ADB 讀取停滯時及時退出。實車待驗證。 [0.2.23](docs/RELEASE-NOTES-0.2.23.md) · [CN QA](docs/CN-0.2.23-VALIDATION.md)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
@@ -14,7 +14,7 @@
 
 ## 開始使用
 
-請將 DiPlay 安裝在**車機上，而非 iPhone**。車機需要允許安裝 APK，且 Android 版本須為 7.0 以上（API 24+）；Android 7.0–8.1 的有線 CarPlay 已在一台實車上確認，無線連線尚待實車驗證。使用時無須越獄、轉接盒、Mac、帳號或遠端認證伺服器。
+請將 DiPlay 安裝在**車機上，而非 iPhone**。車機需要允許安裝 APK，且 Android 版本須為 7.1 以上（API 25+）。Android 7.1–8.1 的有線及無線連線仍待實車驗證。使用時無須越獄、轉接盒、Mac、帳號或遠端認證伺服器。
 
 有線與無線 CarPlay 的核心功能不需要 ADB。部分儀表板、車輛資料、方向盤或停車影片功能需要相容韌體及已授權的網路 ADB，請依各設定的說明操作。
 
@@ -28,11 +28,11 @@
 
 開啟 **設定 → 語言 → 應用程式語言**，選擇 **繁體中文**，再按 **套用**。也可選擇 **跟隨系統**。
 
-Android 13 以上會與 Android 的個別應用程式語言設定同步；Android 7.0–12 由 DiPlay 儲存語言選擇。繁體中文使用臺灣用語；香港、澳門及明確指定 `Hant` 的語言選擇共用這份翻譯，並未提供獨立的地區版本。DiPlay 的語言選擇控制其自身介面，CarPlay 內的應用程式語言則由 iPhone 及各應用程式管理。
+Android 13 以上會與 Android 的個別應用程式語言設定同步；Android 7.1–12 由 DiPlay 儲存語言選擇。繁體中文使用臺灣用語；香港、澳門及明確指定 `Hant` 的語言選擇共用這份翻譯，並未提供獨立的地區版本。DiPlay 的語言選擇控制其自身介面，CarPlay 內的應用程式語言則由 iPhone 及各應用程式管理。
 
 選用的 **DiPlay Home** 啟動器與 **DiPlay map host** 範例也提供繁體中文，依各自的 Android 系統語言顯示，不共用主要 DiPlay 應用程式的語言偏好。第三方小工具與應用程式名稱由提供者決定。
 
-## 主要功能與 0.2.22 更新
+## 主要功能與 0.2.22 歷史更新
 
 - 有線 USB 與無線 CarPlay，使用本機認證。
 - 相容韌體上的比亞迪抬頭顯示器（HUD）與儀表板導航提示。
@@ -62,7 +62,7 @@ Android 13 以上會與 Android 的個別應用程式語言設定同步；Androi
 
 這是**未經 Apple 認證的公開預覽版**。公開 APK 包含從公開 Carlinkit 韌體取得的實驗性配件身分，並非為 DiPlay 新核發的 MFi 身分；內含私密金鑰可被擷取。未來 iOS 是否接受、各車機的可靠性及該身分是否適合公開散布，仍有未解問題。
 
-Wi-Fi Direct 在 Android 7.0–9 使用依賴韌體的舊版路徑，無法驗證實際協商頻率；Android 10 以上可驗證。車機支援連上 5 GHz Wi-Fi，不代表能建立 5 GHz Wi-Fi Direct 群組。遇到卡頓可先使用車載熱點、30 fps、預設圖示大小及較低解析度，保留 HEVC 關閉。
+Wi-Fi Direct 在 Android 7.1–9 使用依賴韌體的舊版路徑，無法驗證實際協商頻率；Android 10 以上可驗證。車機支援連上 5 GHz Wi-Fi，不代表能建立 5 GHz Wi-Fi Direct 群組。遇到卡頓可先使用車載熱點、30 fps、預設圖示大小及較低解析度，保留 HEVC 關閉。
 
 更新時使用相同套件與相符簽章才能保留設定及配對資料；請勿只憑 APK 檔名判斷更新相容性。安裝限制取決於車機韌體。
 
@@ -74,4 +74,4 @@ Wi-Fi Direct 在 Android 7.0–9 使用依賴韌體的舊版路徑，無法驗�
 
 專案基於 [xcertplay](https://github.com/shilapi/xcertplay)（GPL-3.0）。主畫面、設定介面及網站改編自 [DiAuto](https://github.com/shihabal3amri/DiAuto)（AGPL-3.0）；相關授權位於 `docs/licenses`。散布修改版本時請保留[第三方聲明與授權](docs/THIRD_PARTY_NOTICES.md)。CarPlay 與其圖示屬於 Apple Inc.；專案不代表 Apple 或比亞迪的認可。
 
-一般原始碼／CI 建置預設不包含執行時認證素材；獨立連線測試需要外部素材。Git 與公開原始碼壓縮檔排除認證私密金鑰、Android 簽章金鑰及本機設定；將認證素材打包進 APK 後，接收者仍可擷取。詳見[建置指南](docs/BUILD.zh-TW.md)。
+一般原始碼／CI 建置預設不包含執行時認證素材；獨立連線測試需要外部素材。為了保留覆蓋安裝能力，CN 的 Android 簽章金鑰已公開。僅憑簽章一致無法確認來源，請使用本專案的發布頁，詳見[安全說明](SECURITY.md)。將認證素材打包進 APK 後，接收者仍可擷取。詳見[建置指南](docs/BUILD.zh-TW.md)。

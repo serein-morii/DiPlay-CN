@@ -168,7 +168,7 @@ Different signing keys cannot update the same installed application.
 ## Build a release APK
 
 Prepare the runtime assets as described in the car-test procedure.
-Set these environment variables locally:
+Set `DIPLAY_AUTH_ASSETS_DIR` for standalone builds. Only set the four `ANDROID_KEYSTORE_*` and `ANDROID_KEY_*` variables together when using your own signing key. With no override the build uses the public legacy CN key for update compatibility. See [SECURITY.md](../SECURITY.md).
 
 | Variable | Value |
 | --- | --- |
@@ -182,7 +182,7 @@ Keep the keystore and passwords outside Git.
 Run the release checks and build:
 
 ```sh
-./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease :mobile:assembleRelease
+./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease :mobile:assembleStandaloneRelease
 ```
 
 The output is `mobile/build/outputs/apk/release/mobile-release.apk`.
@@ -192,7 +192,7 @@ The APK excludes the Android signing key.
 See [the project notices](THIRD_PARTY_NOTICES.md) for the experimental identity used in public releases.
 
 The public source archive matches the release tag.
-It excludes runtime identities, signing keys, local configuration, and build output.
+It includes the public legacy CN signing key. Keep runtime identities, personal signing keys, local configuration and build output out of Git.
 The retired `build-beta.py` helper is no longer part of the build procedure.
 
 ## Correct build problems

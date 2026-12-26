@@ -3,7 +3,7 @@
 
 The Pages workflow runs this before each deploy. The pages show the total only when the file
 exists, so a failed GitHub API call leaves the count out instead of failing the deploy.
-Checksums and source archives are not counted: the in-app updater fetches SHA256SUMS.txt."""
+Checksums and source archives are not counted: the in-app updater fetches the matching APK digest."""
 from datetime import datetime, timezone
 from pathlib import Path
 import json
@@ -11,7 +11,7 @@ import os
 import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'site' / 'assets' / 'downloads.json'
-REPO = os.environ.get('GITHUB_REPOSITORY', 'shihabal3amri/DiPlay')
+REPO = os.environ.get('GITHUB_REPOSITORY', 'serein-morii/DiPlay-CN')
 
 
 def releases():

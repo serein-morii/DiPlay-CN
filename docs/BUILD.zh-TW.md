@@ -104,7 +104,7 @@ DIPLAY_AUTH_ASSETS_DIR=/absolute/path/to/runtime-assets ./gradlew :mobile:assemb
 
 ## 正式版建置
 
-除認證素材外，在本機設定以下環境變數：
+獨立版本需要設定 `DIPLAY_AUTH_ASSETS_DIR`。使用自己的簽章時，另設以下四個 Android 簽章變數。預設沿用公開的 CN 簽章金鑰，僅為相容舊版覆蓋安裝，詳見[安全說明](../SECURITY.md)。
 
 | 變數 | 內容 |
 | --- | --- |
@@ -117,12 +117,12 @@ DIPLAY_AUTH_ASSETS_DIR=/absolute/path/to/runtime-assets ./gradlew :mobile:assemb
 將 keystore 與密碼留在 Git 之外。Windows 執行：
 
 ```powershell
-.\gradlew.bat :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease :mobile:assembleRelease
+.\gradlew.bat :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintRelease :mobile:assembleStandaloneRelease
 ```
 
 Linux／macOS 使用 `./gradlew`。輸出為 `mobile/build/outputs/apk/release/mobile-release.apk`，包含你提供的配件身分，接收者可從 APK 擷取。APK 不含 Android 簽章私密金鑰。公開版本採用的實驗性身分及授權見[第三方聲明](THIRD_PARTY_NOTICES.md)。
 
-公開原始碼壓縮檔應對應 release tag，排除認證身分、簽章金鑰、本機設定及建置輸出。不要使用已退役的 `build-beta.py` 作為建置流程。
+公開原始碼壓縮檔應對應 release tag，保留公開的 CN 簽章金鑰，排除認證身分、個人簽章金鑰、本機設定及建置輸出。不要使用已退役的 `build-beta.py` 作為建置流程。
 
 ## 建置問題
 

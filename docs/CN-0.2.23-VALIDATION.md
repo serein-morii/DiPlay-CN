@@ -2,7 +2,7 @@
 
 ## 基线与合并
 
-CN e14e5732 为第一父链起点。CN 导入点 28d6002b 与上游 27c342ab 仅有五行文档差异，#1169 f9ff814c 与 27c342ab 同树。984b6194a 只记录父关系，内容与 CN 相同。随后合入 #1472 的 1586afea，包含前序 146 项主线合并及发布本身。远端 main 未变更。79 个有效 CN 标签中最大版本码 122。
+CN e14e5732 为第一父链起点。CN 导入点 28d6002b 与上游 27c342ab 仅有五行文档差异，#1169 f9ff814c 与 27c342ab 同树。984b6194a 只记录父关系，内容与 CN 相同。随后合入 #1472 的 1586afea，包含前序 146 项主线合并及发布本身。本地预检时远端 main 仍指向 e14e5732，79 个有效 CN 标签中最大版本码为 122。
 
 - #1300、#1301、#1295 与 CN 补丁一致。保留有线回答限制及重试。
 - #1206 采用带 RTP 去重、回绕和播放余量上限的补帧逻辑。#1291 保留未消费按键报告、长按及可选焦点恢复。仅音乐蓝牙单独提供只读会话。
@@ -109,5 +109,5 @@ CN e14e5732 为第一父链起点。CN 导入点 28d6002b 与上游 27c342ab 仅
 - 版本 123 的 7 项跳过均在基线中出现，涉及端口占用 1 项、等待页 2 项、无线蓝牙 2 项、方向盘 Siri 2 项。基线中忽略的两项 DiLink 3/4 测试已恢复并通过。
 - Debug Lint 三模块均为零错误。mobile 18、home 11、maphost 2 条警告。相比基线，home 增加一条法语 TypographyDashes。主包依赖的两条 TrustAllX509TrustManager 仍需审查。
 - 通过 5 项版本脚本测试、候选版本检查、20 项备份页面模拟流程、公开树检查、12 种语言的站点生成及 CN 链接复核。Robolectric 覆盖设置、连接、更新、侧影像与仪表入口。未安装到车机，未采集设备设置、原车表现或覆盖安装证据。
-- 独立构建预检 verifyStandaloneAuthentication 因未配置 DIPLAY_AUTH_ASSETS_DIR 失败。Debug 包不含 offline-mfi 运行身份材料，不能当作正式独立车测版。因磁盘压力暂停新增大型任务，lintRelease 和 assembleStandaloneRelease 未执行。未核实正式安装证书连续性。仅使用有权使用的本地身份素材，不上传凭据。
+- 独立构建预检 verifyStandaloneAuthentication 因未配置 DIPLAY_AUTH_ASSETS_DIR 失败。Debug 包不含 offline-mfi 运行身份材料，不能当作正式独立车测版。因磁盘压力未在 Mac 执行 lintRelease 和 assembleStandaloneRelease。正式包校验另见云端发布记录。仅使用有权使用的本地身份素材，不上传凭据。
 - 完整 APK 摘要、签名、分项测试结果与跳过列表保存在工作树相邻验证目录的 SHA256SUMS.txt、baseline-verified.txt 和 audit/verified.txt。主包 Debug SHA-256 为 8c112b461eff47a2eccba3b5262382b4830386c59cdfbc12021ab38ff844c2ab。Debug 证书摘要 bb3b1f1fdaf5db8e4a1465c8ece3b4f4b476912720d100ccbd8c819c2e294037 与本机基线 Debug 相同。

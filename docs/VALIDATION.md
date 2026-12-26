@@ -1,6 +1,6 @@
 # DiPlay CN 0.2.23-cn.1
 
-[Local integration and pending vehicle checks](CN-0.2.23-VALIDATION.md). No physical acceptance or publication.
+[Local integration and pending vehicle checks](CN-0.2.23-VALIDATION.md). Vehicle acceptance is pending. See the [CN release workflow](https://github.com/serein-morii/DiPlay-CN/actions/workflows/release.yml) for the separate standalone build and mirror results.
 
 # DiPlay CN 0.2.22-cn.2 — 2026-11-15
 

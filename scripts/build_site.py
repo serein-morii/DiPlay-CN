@@ -16,6 +16,8 @@ REPO = 'https://github.com/serein-morii/DiPlay-CN'
 GITEE = 'https://gitee.com/oneeyear/DiPlay-CN'
 UPSTREAM = 'https://github.com/shihabal3amri/DiPlay'
 VERSION = '0.2.23-cn.1'
+UPSTREAM_VERSION = VERSION.split('-cn.')[0]
+CN_INSTALL = json.loads((SITE / 'cn.json').read_text(encoding='utf-8'))
 RELEASE = REPO + '/releases/latest'
 DOWNLOAD = RELEASE
 OPTIMIZATIONS = REPO + '/blob/main/docs/CN_OPTIMIZATIONS.md'
@@ -85,6 +87,14 @@ for lang, d in data.items():
     prefix = './' if lang == 'en' else '../'
     url = BASE + ('' if lang == 'en' else lang + '/')
     cn = CN.get(lang, CN['en'])
+    install = CN_INSTALL[lang]
+    # The CN application has its own minSdk, version, issue tracker and signing policy.
+    diagnostic_title = d['diagnosticsTitle'].replace(UPSTREAM_VERSION, VERSION)
+    diagnostic_text = (d['diagnosticsText'].replace(UPSTREAM_VERSION, VERSION)
+                       .replace('7.0', '7.1').replace(UPSTREAM + '/issues', REPO + '/issues'))
+    if 'API 25' not in install['requires'] or VERSION not in diagnostic_text:
+        raise ValueError(f'Check CN requirements and diagnostics for {lang}')
+    guide = {'fr': 'INSTALL.fr.md', 'zh-Hant': 'INSTALL.zh-TW.md'}.get(lang, 'INSTALL.md')
     nav = ''.join(f'<a href="{prefix}{"" if code == "en" else code + "/"}" lang="{code}" hreflang="{code}" dir="auto"'+(' aria-current="page"' if code == lang else '')+f'>{e(v["name"])}</a>' for code,v in data.items())
     alternates = ''.join(f'<link rel="alternate" hreflang="{code}" href="{BASE}{"" if code == "en" else code + "/"}">' for code in data)
     before, after = d['downloads'].split('{count}')
@@ -97,13 +107,13 @@ for lang, d in data.items():
 <meta property="og:title" content="DiPlay CN — CarPlay for compatible Android head units"><meta property="og:description" content="{e(d['promise'])}"><meta property="og:image" content="{BASE}assets/home.png"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 </head><body><main>
 <header><a class="brand" href="{prefix}"><img src="{prefix}assets/icon.png" width="56" height="56" alt=""><span><strong>DiPlay CN</strong><small>{e(cn['basedOn'])}</small></span></a><nav class="languages" aria-label="Language">{nav}</nav></header>
-<section class="hero"><span class="badge">{e(d['badge'])} · <bdi>{VERSION}</bdi></span><h1>{e(d['title']).replace(chr(10),'<br>')}</h1><p class="intro">{e(d['intro'])}</p><div class="actions"><a class="button" href="{DOWNLOAD}">{e(d['download'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="{GITEE}/releases/latest">{e(cn['gitee'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="#install">{e(d['install'])}</a></div><p class="promise">{e(d['promise'])}</p><p class="note">{e(d['requires'])}</p><p class="note support-scope"><strong>{e(cn['testScope'])}</strong></p></section>
+<section class="hero"><span class="badge">{e(d['badge'])} · <bdi>{VERSION}</bdi></span><h1>{e(d['title']).replace(chr(10),'<br>')}</h1><p class="intro">{e(d['intro'])}</p><div class="actions"><a class="button" href="{DOWNLOAD}">{e(d['download'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="{GITEE}/releases/latest">{e(cn['gitee'])} <span aria-hidden="true">↓</span></a><a class="button secondary" href="#install">{e(d['install'])}</a></div><p class="promise">{e(d['promise'])}</p><p class="note">{e(install['requires'])}</p><p class="note support-scope"><strong>{e(cn['testScope'])}</strong></p></section>
 <section class="gallery"><h2>{e(d['gallery'])}</h2><div class="screens">{pics}</div></section>
-<div class="grid"><section class="card" id="install"><span class="eyebrow">01</span><h2>{e(d['setup'])}</h2><ol>{''.join('<li>'+e(x)+'</li>' for x in d['steps'])}</ol><p class="note">{e(d['bssid'])}</p><a href="{REPO}/blob/main/docs/INSTALL.md">{e(d['adb'])} ↗</a></section>
+<div class="grid"><section class="card" id="install"><span class="eyebrow">01</span><h2>{e(d['setup'])}</h2><ol>{''.join('<li>'+e(x)+'</li>' for x in d['steps'])}</ol><p class="note">{e(d['bssid'])}</p><a href="{REPO}/blob/main/docs/{guide}">{e(d['adb'])} ↗</a></section>
 <section class="card"><span class="eyebrow">02</span><h2>{e(d['whats'])}</h2><ul>{''.join('<li>'+e(x)+'</li>' for x in d['features'])}</ul><h3>{e(cn['cnTitle'])}</h3><ul>{''.join('<li>'+e(x)+'</li>' for x in cn['cnFeatures'])}</ul><a href="{RELEASE}">{e(d['notes'])} ↗</a> · <a href="{OPTIMIZATIONS}">CN changelog ↗</a><h3>{e(d['compat'])}</h3><p>{e(d['compatText'])}</p></section></div>
 <section class="card updates"><div><h2>{e(d['follow'])}</h2><p>{e(d['followText'])}</p></div><a class="button secondary" href="https://t.me/byd_localized">{e(d['telegram'])} ↗</a></section>
-<section class="signing"><h2>{e(d['update'])}</h2><p>{e(d['updateText'])}</p><p>{e(cn['signing'])}</p></section>
-<section class="card"><h2>{e(d['diagnosticsTitle'])}</h2><p>{e(d['diagnosticsText'])}</p><a href="{REPO}/issues">{e(d['feedback'])} ↗</a> · <a href="{REPO}/issues/new">{e(d['newIssue'])} ↗</a></section>
-<footer><nav><a href="{REPO}/blob/main/docs/PRIVACY.md">{e(d["privacy"])}</a><a href="{REPO}">{e(d['source'])}</a><a href="{RELEASE}">{e(d['notes'])}</a><a href="{GITEE}">Gitee</a><a href="{UPSTREAM}">DiPlay (upstream)</a></nav><p>{e(d['footer'])}</p></footer>
+<section class="signing"><h2>{e(d['update'])}</h2><p>{e(install['signingWarning'])} <a href="{REPO}/blob/main/SECURITY.md">SECURITY.md</a></p><p>{e(cn['signing'])}</p></section>
+<section class="card"><h2>{e(diagnostic_title)}</h2><p>{e(diagnostic_text)}</p><a href="{REPO}/issues">{e(d['feedback'])} ↗</a> · <a href="{REPO}/issues/new">{e(d['newIssue'])} ↗</a></section>
+<footer><nav><a href="{REPO}/blob/main/docs/PRIVACY.md">{e(d["privacy"])}</a><a href="{REPO}">{e(d['source'])}</a><a href="{REPO}/blob/main/docs/CN-{UPSTREAM_VERSION}-VALIDATION.md">CN QA</a><a href="{RELEASE}">{e(d['notes'])}</a><a href="{GITEE}">Gitee</a><a href="{UPSTREAM}">DiPlay (upstream)</a></nav><p>{e(d['footer'])}</p></footer>
 </main></body></html>''', encoding='utf-8', newline='\n')
 print('Generated', len(data), 'language pages')

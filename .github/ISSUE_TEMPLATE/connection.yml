@@ -7,11 +7,11 @@ body:
       value: |
         We need diagnostic logs from the affected device to investigate connection problems. Reports without logs will be closed pending logs; you are welcome to reopen the issue after providing them. If GitHub does not offer a Reopen button, add the logs in a comment and ask a maintainer to reopen it.
 
-        While parked, reproduce the problem on the [latest official release](https://github.com/shihabal3amri/DiPlay/releases), then open **Settings → Diagnostics → Save diagnostic report**. Capture the first connection attempt through the failure.
+        While parked, reproduce the problem on the [latest CN release](https://github.com/serein-morii/DiPlay-CN/releases), then open **Settings → Diagnostics → Save diagnostic report**. Capture the first connection attempt through the failure.
 
         Android 10+ normally saves to **Downloads/DiPlay**. Android 7.1–9 uses a document picker. If saving is unavailable, use **View report** or **Share** in the confirmation. You can copy the full report into a `.txt` file on another device. If DiPlay crashes, reopen it and export the report; include Android crash logs if available.
 
-        Reports are public. Review the file and remove personal information and credentials, including hotspot passwords, before uploading. Screenshots or videos may help, but do not replace diagnostic logs. [Detailed export instructions](https://github.com/shihabal3amri/DiPlay/blob/main/docs/INSTALL.md#connection-recovery-and-reports).
+        Reports are public. Review the file and remove personal information and credentials, including hotspot passwords, before uploading. Screenshots or videos may help, but do not replace diagnostic logs. [Detailed export instructions](https://github.com/serein-morii/DiPlay-CN/blob/main/docs/INSTALL.md#connection-recovery-and-reports).
   - type: input
     id: version
     attributes: {label: DiPlay version, placeholder: 'Exact version from Settings → About'}

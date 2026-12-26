@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For connection failures or disconnects, use the [Connection problem form](https://github.com/shihabal3amri/DiPlay/issues/new?template=connection.yml) and attach diagnostic logs. For other bugs, use the [Other bug form](https://github.com/shihabal3amri/DiPlay/issues/new?template=bug.yml).
+        For connection failures or disconnects, use the [Connection problem form](https://github.com/serein-morii/DiPlay-CN/issues/new?template=connection.yml) and attach diagnostic logs. For other bugs, use the [Other bug form](https://github.com/serein-morii/DiPlay-CN/issues/new?template=bug.yml).
   - type: textarea
     id: request
     attributes:
