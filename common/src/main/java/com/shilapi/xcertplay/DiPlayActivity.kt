@@ -5451,7 +5451,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         // so the switch stays until it is turned off.
         if (DiLink51ClusterLayout.supported() && !adbCluster) return WheelZoomSettings.enabled(this)
         // The wheel map zoom is driven by BYD media/custom keys; the Geely cluster has no such source yet.
-        if (GeelyClusterDisplay.supported()) return false
+        if (GeelyClusterDisplay.supported() || NetaClusterDisplay.supported()) return false
         return adbCluster || ClusterMapPresentation.findDisplay(this) != null
     }
 
